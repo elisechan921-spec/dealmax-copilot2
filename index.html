@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealMax – Prototype v3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#f8f7f5;--surface:#fff;--border:#e8e6e1;--border-light:#f0ede8;
+  --tp:#1a1916;--ts:#6b6760;--tm:#a09d98;
+  --red:#ef4444;--red-l:#fef2f2;
+  --green:#22c55e;--green-l:#f0fdf4;
+  --blue:#3b82f6;--blue-l:#eff6ff;--blue-d:#2563eb;
+  --orange:#f97316;--orange-l:#fff7ed;
+  --amber:#f59e0b;--amber-l:#fef3c7;
+  --purple:#8b5cf6;--purple-l:#f5f3ff;
+}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--tp);font-size:14px;height:100vh;overflow:hidden;display:flex;}
+
+/* ─── Sidebar ─── */
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;height:100vh;overflow:hidden;}
+.logo{padding:18px 16px 14px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-light);flex-shrink:0;}
+.logo-mark{width:28px;height:28px;background:#1a1916;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;}
+.logo-text{font-weight:600;font-size:15px;}
+.nav{padding:10px 8px;flex-shrink:0;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;color:var(--ts);cursor:pointer;font-size:13px;transition:all .12s;margin-bottom:1px;user-select:none;}
+.nav-item:hover{background:var(--bg);color:var(--tp);}
+.nav-item.active{background:var(--bg);color:var(--tp);font-weight:500;}
+.nav-icon{width:15px;height:15px;flex-shrink:0;opacity:.65;}
+.nav-section{font-size:10.5px;color:var(--tm);padding:10px 10px 3px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;flex-shrink:0;}
+.chat-list{padding:2px 8px 10px;overflow-y:auto;flex:1;min-height:0;}
+.chat-item{padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--ts);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:all .12s;line-height:1.8;}
+.chat-item:hover{background:var(--bg);}
+.chat-item.active{color:var(--tp);font-weight:500;}
+.sidebar-footer{padding:10px 8px;border-top:1px solid var(--border-light);flex-shrink:0;}
+.user-row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;cursor:pointer;}
+.user-row:hover{background:var(--bg);}
+.avatar{width:26px;height:26px;border-radius:50%;background:#1a1916;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;}
+.user-email{font-size:12px;color:var(--ts);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ─── Screens ─── */
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden;min-width:0;}
+.screen.active{display:flex;}
+
+/* ─── Page header ─── */
+.page-header{padding:20px 24px 0;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;}
+.page-title{font-size:17px;font-weight:600;margin-bottom:16px;}
+
+/* ─── Tabs ─── */
+.tabs{display:flex;}
+.tab{padding:7px 14px 11px;font-size:13px;color:var(--ts);cursor:pointer;border-bottom:2px solid transparent;display:flex;align-items:center;gap:5px;transition:all .12s;white-space:nowrap;user-select:none;}
+.tab:hover{color:var(--tp);}
+.tab.active{color:var(--tp);font-weight:500;border-bottom-color:var(--tp);}
+
+/* ─── Badges ─── */
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;padding:0 4px;background:var(--red);color:#fff;font-size:10px;font-weight:700;border-radius:9px;}
+.badge.orange{background:var(--orange);}
+
+/* ─── Page content ─── */
+.page-content{flex:1;overflow-y:auto;padding:20px 24px;min-height:0;}
+
+/* ─── Stats ─── */
+.stats-row{display:flex;gap:10px;margin-bottom:18px;}
+.stat-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.stat-label{font-size:11.5px;color:var(--ts);margin-bottom:5px;}
+.stat-value{font-size:22px;font-weight:600;letter-spacing:-.5px;}
+
+/* ─── Table ─── */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:10px 14px;font-size:11.5px;font-weight:500;color:var(--ts);border-bottom:1px solid var(--border);background:#fafaf9;white-space:nowrap;}
+td{padding:12px 14px;border-bottom:1px solid var(--border-light);font-size:13px;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafaf9;}
+.cb-cell{width:36px;}
+input[type=checkbox]{width:13px;height:13px;accent-color:#1a1916;cursor:pointer;}
+
+/* ─── Pills ─── */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:500;}
+.pill.draft{background:#f2f2f2;color:var(--ts);}
+.pill.executing{background:var(--green-l);color:#16a34a;}
+.pill.paused{background:var(--amber-l);color:#b45309;}
+.pill-dot{width:5px;height:5px;border-radius:50%;background:currentColor;}
+.pill.copilot{background:var(--blue-l);color:var(--blue-d);border:1px solid #bfdbfe;font-size:11px;}
+.pill.auto{background:var(--green-l);color:#16a34a;border:1px solid #bbf7d0;font-size:11px;}
+.pill.review-node{background:var(--orange-l);color:var(--orange);border:1px solid #fed7aa;}
+.pill.replied{background:#fdf4ff;color:#7c3aed;border:1px solid #e9d5ff;}
+
+/* ─── Buttons ─── */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border-radius:7px;font-size:12.5px;font-weight:500;cursor:pointer;border:none;transition:all .12s;font-family:inherit;white-space:nowrap;}
+.btn-dark{background:var(--tp);color:#fff;} .btn-dark:hover{background:#333;}
+.btn-outline{background:transparent;color:var(--tp);border:1px solid var(--border);} .btn-outline:hover{background:var(--bg);}
+.btn-blue{background:var(--blue);color:#fff;} .btn-blue:hover{background:var(--blue-d);}
+.btn-red{background:var(--red);color:#fff;} .btn-red:hover{background:#dc2626;}
+.btn-purple{background:var(--purple);color:#fff;} .btn-purple:hover{background:#7c3aed;}
+.btn-ghost-red{background:transparent;color:var(--red);border:1px solid #fecaca;} .btn-ghost-red:hover{background:var(--red-l);}
+.btn-ghost-amber{background:transparent;color:#b45309;border:1px solid #fde68a;} .btn-ghost-amber:hover{background:var(--amber-l);}
+.btn-ghost{background:transparent;color:var(--ts);border:1px solid var(--border);} .btn-ghost:hover{background:var(--bg);color:var(--tp);}
+.btn-sm{padding:4px 10px;font-size:12px;border-radius:6px;}
+.btn:disabled{opacity:.45;cursor:not-allowed;pointer-events:none;}
+
+/* ─── Row actions ─── */
+.row-actions{display:flex;align-items:center;gap:4px;opacity:0;transition:opacity .12s;}
+tr:hover .row-actions{opacity:1;}
+.btn-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--surface);cursor:pointer;color:var(--ts);font-size:13px;}
+.btn-icon:hover{background:var(--bg);}
+
+/* ─── Filters / Search ─── */
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.filter-input{display:flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:7px;padding:5px 10px;background:var(--surface);font-size:12.5px;color:var(--ts);cursor:pointer;min-width:180px;}
+.filter-sel{border:1px solid var(--border);border-radius:7px;padding:5px 10px;background:var(--surface);font-size:12.5px;color:var(--ts);cursor:pointer;}
+.filter-clear{font-size:12.5px;color:var(--tm);cursor:pointer;}
+.filter-clear:hover{color:var(--tp);}
+
+/* ─── Lead cells ─── */
+.lead-cell{display:flex;align-items:center;gap:9px;}
+.lead-av{width:30px;height:30px;border-radius:50%;background:#e8e6e1;color:var(--ts);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
+.lead-av.lg{width:40px;height:40px;font-size:15px;}
+.lead-name{font-weight:500;font-size:13px;}
+.lead-title{font-size:11.5px;color:var(--ts);margin-top:1px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.status-pending{color:var(--blue);font-size:12.5px;font-weight:500;}
+.status-connected{color:var(--green);font-size:12.5px;font-weight:500;}
+.status-unreached{color:var(--tm);font-size:12.5px;}
+.status-replied{color:var(--purple);font-size:12.5px;font-weight:500;}
+.campaign-ref{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ts);}
+.campaign-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;}
+.wait-normal{font-size:12.5px;color:var(--tm);}
+.wait-urgent{font-size:12.5px;color:var(--red);font-weight:500;}
+
+/* ─── Batch bar ─── */
+.batch-bar{display:none;align-items:center;gap:10px;padding:9px 14px;background:var(--blue-l);border-bottom:1px solid #bfdbfe;}
+.batch-bar.visible{display:flex;}
+.batch-info{font-size:12.5px;font-weight:500;color:var(--blue-d);}
+
+/* ─── Modals ─── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);backdrop-filter:blur(2px);z-index:200;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:var(--surface);border-radius:13px;box-shadow:0 20px 60px rgba(0,0,0,.18);width:480px;max-width:95vw;animation:mIn .18s ease;}
+.modal.wide{width:600px;}
+@keyframes mIn{from{opacity:0;transform:translateY(8px) scale(.97);}to{opacity:1;transform:none;}}
+.modal-head{padding:18px 20px 14px;border-bottom:1px solid var(--border);}
+.modal-title{font-size:14.5px;font-weight:600;}
+.modal-sub{font-size:12.5px;color:var(--ts);margin-top:2px;}
+.modal-body{padding:16px 20px;}
+.modal-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+.summary-box{background:var(--bg);border-radius:8px;padding:10px 13px;margin-bottom:12px;}
+.summary-row{display:flex;justify-content:space-between;font-size:12.5px;padding:2px 0;}
+.summary-row .sk{color:var(--ts);}
+.summary-row .sv{font-weight:500;}
+.warn-box{border-radius:7px;padding:9px 11px;font-size:12px;line-height:1.55;display:flex;gap:6px;}
+.warn-amber{background:var(--amber-l);border:1px solid #fde68a;color:#92400e;}
+.warn-red{background:var(--red-l);border:1px solid #fecaca;color:#991b1b;}
+.mode-options{display:flex;flex-direction:column;gap:8px;}
+.mode-option{display:flex;align-items:flex-start;gap:10px;border:2px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .12s;}
+.mode-option:hover{border-color:#93c5fd;background:#f8fbff;}
+.mode-option.selected{border-color:var(--blue);background:var(--blue-l);}
+.mode-radio{width:15px;height:15px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-top:2px;transition:all .12s;}
+.mode-option.selected .mode-radio{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 3px #fff;}
+.mode-icon{font-size:18px;flex-shrink:0;margin-top:1px;}
+.mode-name{font-size:13.5px;font-weight:600;margin-bottom:2px;}
+.mode-desc{font-size:12px;color:var(--ts);line-height:1.5;}
+
+/* ─── Detail: breadcrumb + nav ─── */
+.detail-bar{padding:0 20px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0;font-size:12.5px;flex-shrink:0;height:44px;}
+.bc-back{color:var(--ts);cursor:pointer;display:flex;align-items:center;gap:4px;padding:0 4px 0 0;}
+.bc-back:hover{color:var(--tp);}
+.bc-sep{color:var(--border);margin:0 6px;}
+.bc-current{font-weight:500;color:var(--tp);}
+.nav-arrows{margin-left:auto;display:flex;align-items:center;gap:2px;}
+.nav-arrow{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ts);font-size:14px;transition:all .12s;user-select:none;}
+.nav-arrow:hover{background:var(--bg);color:var(--tp);}
+.nav-arrow.disabled{opacity:.3;cursor:not-allowed;pointer-events:none;}
+.nav-counter{font-size:12px;color:var(--tm);padding:0 8px;}
+
+/* ─── Detail layout ─── */
+.detail-wrap{flex:1;display:flex;overflow:hidden;min-height:0;}
+.detail-left{flex:1;overflow-y:auto;border-right:1px solid var(--border);min-width:0;}
+.detail-right{width:320px;flex-shrink:0;overflow-y:auto;background:var(--surface);}
+
+/* ─── Detail head ─── */
+.detail-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:11px;}
+.detail-name{font-size:15px;font-weight:600;}
+.detail-subtitle{font-size:12px;color:var(--ts);margin-top:2px;}
+.detail-actions{margin-left:auto;display:flex;gap:6px;align-items:center;}
+
+/* ─── Timeline ─── */
+.timeline{padding:16px 20px;}
+.tl-label{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px;}
+/* ─── Timeline chat-bubble layout ─── */
+.tl-item{display:flex;flex-direction:column;margin-bottom:14px;}
+/* System / event rows – centered */
+.tl-item.tl-sys{align-items:center;}
+.tl-sys-row{display:flex;align-items:center;gap:8px;width:100%;}
+.tl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tl-dot.sys{background:var(--border);}
+.tl-dot.sent{background:var(--green);}
+.tl-dot.wait{background:var(--orange);}
+.tl-dot.rep{background:var(--purple);}
+.tl-sys-line{flex:1;height:1px;background:var(--border-light);}
+.tl-sys-content{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:11.5px;color:var(--ts);white-space:nowrap;max-width:70%;text-align:center;}
+.tl-sys-content.wait{background:var(--orange-l);border-color:#fed7aa;color:#92400e;}
+.tl-sys-content.manual{background:var(--amber-l);border-color:#fde68a;color:#92400e;}
+.tl-sys-content.sent-green{background:var(--green-l);border-color:#bbf7d0;color:#15803d;}
+.tl-sys-content.undo{background:var(--blue-l);border-color:#bfdbfe;color:var(--blue-d);}
+/* Chat rows – left (prospect) or right (agent/sales) */
+.tl-item.tl-left{align-items:flex-start;}
+.tl-item.tl-right{align-items:flex-end;}
+.tl-chat-row{display:flex;align-items:flex-end;gap:8px;max-width:80%;}
+.tl-item.tl-right .tl-chat-row{flex-direction:row-reverse;}
+.tl-chat-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0;margin-bottom:2px;}
+.tl-chat-av.prospect{background:#ede9fe;color:#6d28d9;}
+.tl-chat-av.agent{background:#dbeafe;color:#1d4ed8;}
+.tl-chat-av.sales{background:#dcfce7;color:#15803d;}
+.tl-bubble{padding:9px 12px;font-size:12.5px;line-height:1.65;max-width:100%;}
+.tl-bubble.pro{background:#fdf4ff;border:1px solid #e9d5ff;border-radius:3px 12px 12px 12px;color:var(--tp);}
+.tl-bubble.out{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px 3px 12px 12px;color:var(--tp);}
+.tl-bubble.sent-green{background:var(--green-l);border:1px solid #bbf7d0;border-radius:12px 3px 12px 12px;color:var(--tp);}
+.tl-meta{font-size:10.5px;color:var(--tm);margin-top:4px;padding:0 2px;}
+.tl-item.tl-right .tl-meta{text-align:right;}
+
+/* ─── Copilot panel (Scene A) ─── */
+.cp-panel{margin:0 20px 20px;border:2px solid var(--blue);border-radius:11px;overflow:hidden;}
+.cp-head{background:var(--blue-l);border-bottom:1px solid #bfdbfe;padding:10px 14px;display:flex;align-items:center;gap:7px;}
+.cp-label{font-size:12.5px;font-weight:600;color:var(--blue-d);}
+.cp-node{font-size:11px;background:#dbeafe;color:var(--blue-d);padding:2px 7px;border-radius:4px;font-weight:500;}
+.cp-camp{margin-left:auto;font-size:11.5px;color:var(--blue);}
+.cp-body{padding:13px 14px;}
+.draft-label{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:7px;}
+.draft-area{width:100%;border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:13px;font-family:inherit;color:var(--tp);resize:vertical;min-height:110px;background:var(--surface);line-height:1.65;transition:border-color .12s;}
+.draft-area:focus{outline:none;border-color:var(--blue);}
+.draft-btns{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;}
+
+/* ─── AI Reply panel (Scene B) ─── */
+.ar-panel{margin:0 20px 20px;border:2px solid var(--purple);border-radius:11px;overflow:hidden;}
+.ar-head{background:var(--purple-l);border-bottom:1px solid #ddd6fe;padding:10px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.ar-label{font-size:12.5px;font-weight:600;color:var(--purple);}
+
+/* ─── Intent selector ─── */
+.intent-wrap{margin-left:auto;display:flex;align-items:center;gap:6px;position:relative;}
+.intent-tag{display:inline-flex;align-items:center;gap:5px;background:#ede9fe;color:var(--purple);border:1px solid #ddd6fe;padding:3px 9px;border-radius:5px;font-size:11.5px;font-weight:500;cursor:pointer;user-select:none;transition:all .12s;}
+.intent-tag:hover{background:#ddd6fe;}
+.intent-tag .arrow{font-size:9px;opacity:.7;}
+.intent-dropdown{display:none;position:absolute;top:calc(100% + 6px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.13);width:230px;z-index:50;overflow:hidden;animation:mIn .14s ease;}
+.intent-dropdown.open{display:block;}
+.intent-dd-head{padding:10px 12px 6px;font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;}
+.intent-opt{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;font-size:12.5px;transition:background .1s;}
+.intent-opt:hover{background:var(--bg);}
+.intent-opt.active{background:var(--purple-l);}
+.intent-opt .io-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.intent-opt .io-main{font-weight:500;}
+.intent-opt .io-sub{font-size:11.5px;color:var(--tm);margin-left:auto;}
+
+.ar-body{padding:13px 14px;}
+.tone-row{display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;}
+.tone-lbl{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;flex-shrink:0;}
+.tone-chip{padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ts);transition:all .12s;user-select:none;}
+.tone-chip:hover{border-color:var(--purple);color:var(--purple);}
+.tone-chip.active{background:var(--purple);color:#fff;border-color:var(--purple);}
+.refine-row{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-light);}
+.refine-input{flex:1;border:1px solid var(--border);border-radius:7px;padding:7px 11px;font-size:12.5px;font-family:inherit;color:var(--tp);background:var(--surface);transition:border-color .12s;}
+.refine-input:focus{outline:none;border-color:var(--purple);}
+.refine-input::placeholder{color:var(--tm);}
+.btn-refine{padding:6px 12px;border-radius:6px;background:var(--purple);color:#fff;font-size:12px;font-weight:500;cursor:pointer;border:none;font-family:inherit;flex-shrink:0;}
+.btn-refine:hover{background:#7c3aed;}
+
+/* ─── Asset generator ─── */
+.asset-row{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-light);}
+.asset-lbl{font-size:11.5px;color:var(--ts);flex-shrink:0;}
+.asset-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;transition:all .12s;border:1px solid var(--border);background:var(--surface);color:var(--ts);font-family:inherit;}
+.asset-btn:hover{border-color:var(--tp);color:var(--tp);background:var(--bg);}
+.asset-btn.active{border-color:var(--purple);color:var(--purple);background:var(--purple-l);}
+/* Inline config panel */
+.asset-config{display:none;margin-top:10px;border:1px solid var(--border);border-radius:10px;overflow:hidden;animation:fadeIn .15s ease;}
+.asset-config.show{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:none;}}
+.asset-config-head{display:flex;align-items:center;gap:7px;padding:10px 13px;background:var(--bg);border-bottom:1px solid var(--border-light);}
+.asset-config-type{font-size:12.5px;font-weight:600;}
+.asset-config-body{padding:12px 13px;display:flex;flex-direction:column;gap:10px;background:var(--surface);}
+.cfg-label{font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;}
+.theme-opts{display:flex;flex-wrap:wrap;gap:5px;}
+.theme-opt{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--ts);transition:all .12s;user-select:none;}
+.theme-opt:hover{border-color:var(--purple);color:var(--purple);}
+.theme-opt.selected{background:var(--purple);color:#fff;border-color:var(--purple);}
+.module-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.module-opt{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--ts);border:1px solid transparent;transition:all .12s;user-select:none;}
+.module-opt:hover{background:var(--bg);}
+.module-opt input[type=checkbox]{width:12px;height:12px;accent-color:var(--purple);cursor:pointer;flex-shrink:0;}
+.module-opt.checked{background:var(--purple-l);color:var(--tp);border-color:#ddd6fe;}
+.cfg-note{width:100%;border:1px solid var(--border);border-radius:7px;padding:7px 10px;font-size:12.5px;font-family:inherit;color:var(--tp);resize:none;min-height:56px;background:var(--surface);line-height:1.6;}
+.cfg-note:focus{outline:none;border-color:var(--purple);}
+.cfg-note::placeholder{color:var(--tm);}
+.asset-config-foot{padding:9px 13px;border-top:1px solid var(--border-light);display:flex;align-items:center;gap:8px;background:var(--bg);}
+.asset-config-hint{font-size:11.5px;color:var(--tm);}
+/* Generated file card */
+.asset-preview{margin-top:10px;background:var(--bg);border:1px solid var(--border);border-radius:9px;overflow:hidden;display:none;}
+.asset-preview.show{display:block;}
+.asset-preview-head{padding:9px 13px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border-light);}
+.asset-file-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.asset-file-icon.ppt{background:#fff0f0;color:#dc2626;}
+.asset-file-icon.pdf{background:#fff7ed;color:var(--orange);}
+.asset-file-name{font-size:12.5px;font-weight:500;}
+.asset-file-size{font-size:11.5px;color:var(--tm);}
+.asset-preview-foot{padding:8px 13px;display:flex;align-items:center;gap:6px;}
+
+/* ─── Right panel: ICP detail tabs ─── */
+.info-head{padding:14px 16px 0;border-bottom:1px solid var(--border);}
+.info-head-title{font-size:13px;font-weight:600;margin-bottom:10px;}
+.info-tabs{display:flex;gap:0;}
+.info-tab{padding:5px 12px 9px;font-size:12.5px;color:var(--ts);cursor:pointer;border-bottom:2px solid transparent;transition:all .12s;white-space:nowrap;user-select:none;}
+.info-tab:hover{color:var(--tp);}
+.info-tab.active{color:var(--tp);font-weight:500;border-bottom-color:var(--tp);}
+.info-panel{display:none;padding:12px 16px;}
+.info-panel.active{display:block;}
+.info-section{padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--border-light);}
+.info-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.info-sec-title{font-size:10.5px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;}
+.info-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;font-size:12.5px;gap:8px;}
+.info-k{color:var(--ts);flex-shrink:0;}
+.info-v{font-weight:450;text-align:right;}
+.match-good{color:#16a34a;}
+.match-ok{color:var(--amber);}
+.match-bad{color:var(--red);}
+
+/* Score bar */
+.score-bar-wrap{margin-top:10px;}
+.score-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.score-bar-label{font-size:12px;color:var(--ts);width:60px;flex-shrink:0;}
+.score-bar-track{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden;}
+.score-bar-fill{height:100%;border-radius:3px;transition:width .4s ease;}
+.score-bar-val{font-size:11.5px;font-weight:600;width:28px;text-align:right;flex-shrink:0;}
+.overall-score{display:flex;align-items:center;gap:10px;background:var(--green-l);border:1px solid #bbf7d0;border-radius:8px;padding:10px 12px;margin-bottom:12px;}
+.overall-score .score-num{font-size:22px;font-weight:700;color:#16a34a;letter-spacing:-1px;}
+.overall-score .score-label{font-size:12px;color:#16a34a;font-weight:500;}
+.overall-score .score-sub{font-size:11.5px;color:#16a34a;opacity:.7;}
+
+/* Tag cloud */
+.tag-cloud{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+.tag{display:inline-flex;padding:2px 8px;border-radius:4px;font-size:11.5px;font-weight:500;}
+.tag.green{background:var(--green-l);color:#15803d;}
+.tag.blue{background:var(--blue-l);color:var(--blue-d);}
+.tag.gray{background:#f2f2f2;color:var(--ts);}
+.tag.amber{background:var(--amber-l);color:#92400e;}
+
+/* Opportunity stage */
+.opp-stage{display:flex;align-items:center;gap:0;margin:12px 0;}
+.opp-step{display:flex;flex-direction:column;align-items:center;flex:1;}
+.opp-step-dot{width:10px;height:10px;border-radius:50%;background:var(--border);border:2px solid var(--border);transition:all .2s;}
+.opp-step.done .opp-step-dot{background:var(--green);border-color:var(--green);}
+.opp-step.current .opp-step-dot{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-l);}
+.opp-step-label{font-size:10.5px;color:var(--tm);margin-top:5px;text-align:center;}
+.opp-step.done .opp-step-label{color:#16a34a;}
+.opp-step.current .opp-step-label{color:var(--blue-d);font-weight:600;}
+.opp-connector{flex:1;height:2px;background:var(--border);margin-top:-7px;}
+.opp-connector.done{background:var(--green);}
+
+/* ─── Toast ─── */
+.toast{display:none;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1a1916;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:500;z-index:999;box-shadow:0 4px 20px rgba(0,0,0,.22);white-space:nowrap;}
+
+/* ─── Inline status menu ─── */
+.status-menu-wrap{position:relative;display:inline-flex;}
+.status-menu{display:none;position:absolute;top:calc(100% + 5px);right:0;background:var(--surface);border:1px solid var(--border);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.12);width:180px;z-index:50;overflow:hidden;animation:mIn .14s ease;}
+.status-menu.open{display:block;}
+.status-menu-item{display:flex;align-items:center;gap:8px;padding:9px 13px;cursor:pointer;font-size:13px;transition:background .1s;}
+.status-menu-item:hover{background:var(--bg);}
+.status-menu-item .sm-icon{font-size:14px;flex-shrink:0;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ─── Lead list rows (new card-row style) ─── */
+.leads-list-head{display:flex;align-items:center;padding:0 16px;height:36px;background:#fafaf9;border-bottom:1px solid var(--border);flex-shrink:0;position:sticky;top:0;z-index:2;}
+.llh-col{font-size:11.5px;font-weight:500;color:var(--ts);}
+.llh-name{flex:1;min-width:200px;}
+.llh-status{width:160px;flex-shrink:0;}
+.llh-time{width:140px;flex-shrink:0;}
+.llh-camp{flex:1;min-width:160px;}
+.llh-action{width:120px;flex-shrink:0;text-align:right;}
+.leads-list{display:flex;flex-direction:column;}
+.lead-row{display:flex;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border-light);cursor:pointer;transition:background .1s;gap:0;}
+.lead-row:hover{background:#fafaf9;}
+.lr-name{flex:1;min-width:200px;display:flex;align-items:center;gap:10px;}
+.lr-av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;}
+.lr-info{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.lr-fullname{font-size:13.5px;font-weight:500;color:var(--tp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lr-meta{font-size:12px;color:var(--ts);display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lr-icon{font-size:10px;opacity:.5;flex-shrink:0;}
+.lr-status{width:160px;flex-shrink:0;}
+.lr-time{width:140px;flex-shrink:0;font-size:12.5px;color:var(--ts);}
+.lr-camp{flex:1;min-width:160px;}
+.lr-action{width:120px;flex-shrink:0;display:flex;justify-content:flex-end;}
+/* Status labels */
+.lstat{font-size:12.5px;font-weight:500;}
+.lstat-reply{color:#16a34a;}
+.lstat-neutral{color:var(--blue-d);}
+.lstat-wrong{color:var(--orange);}
+.lstat-connected{color:var(--green);}
+.lstat-pending{color:var(--tm);}
+.lstat-closed{color:var(--tm);}
+/* Campaign tags */
+.camp-tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;white-space:nowrap;}
+.camp-blue{background:var(--blue-l);color:var(--blue-d);border:1px solid #bfdbfe;}
+.camp-gray{background:#f2f2f2;color:var(--ts);border:1px solid var(--border);}
+
+/* ─── Follow-up Banner ─── */
+.followup-banner{display:none;align-items:flex-start;gap:10px;padding:10px 16px;background:#fffbeb;border-bottom:2px solid #fde68a;flex-shrink:0;}
+.followup-banner.visible{display:flex;}
+.fb-icon{font-size:15px;flex-shrink:0;margin-top:1px;}
+.fb-body{flex:1;min-width:0;}
+.fb-title{font-size:12.5px;font-weight:600;color:#92400e;margin-bottom:2px;}
+.fb-note{font-size:12.5px;color:#b45309;line-height:1.55;word-break:break-all;}
+.fb-meta{font-size:11.5px;color:#d97706;margin-top:3px;}
+.fb-clear{font-size:12px;color:#d97706;cursor:pointer;flex-shrink:0;text-decoration:underline;margin-top:2px;}
+.fb-clear:hover{color:#92400e;}
+/* ─── Timeline manual event ─── */
+.tl-dot.manual{background:var(--amber);}
+.tl-bubble.manual{background:var(--amber-l);border-color:#fde68a;}
+
+/* ─── Copilot sent state ─── */
+.cp-panel.sent{border-color:var(--green);}
+.cp-panel.sent .cp-head{background:var(--green-l);border-bottom-color:#bbf7d0;}
+.cp-panel.sent .cp-label{color:#15803d;}
+.cp-sent-state{padding:13px 14px;display:flex;align-items:center;gap:10px;}
+.cp-sent-icon{width:32px;height:32px;border-radius:50%;background:var(--green-l);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.cp-sent-msg{font-size:13px;font-weight:500;color:#15803d;}
+.cp-sent-sub{font-size:12px;color:var(--ts);margin-top:2px;}
+.cp-sent-preview{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 12px;font-size:12.5px;color:var(--tm);line-height:1.6;margin:10px 14px 14px;font-style:italic;}
+/* ─── Closed banner ─── */
+.closed-banner{display:none;align-items:center;gap:10px;padding:10px 16px;background:#f8f8f8;border-bottom:2px solid var(--border);flex-shrink:0;}
+.closed-banner.visible{display:flex;}
+.closed-banner-text{font-size:12.5px;color:var(--ts);flex:1;}
+.closed-banner-text strong{color:var(--tp);}
+
+/* ─── Timeline manual dot ─── */
+.tl-dot.manual{background:var(--amber);}
+.tl-bubble.manual{background:var(--amber-l);border-color:#fde68a;}
+.tl-dot.sent-green{background:var(--green);}
+.tl-bubble.sent-green{background:var(--green-l);border-color:#bbf7d0;}
+.tl-dot.undo{background:var(--blue);}
+.tl-bubble.undo{background:var(--blue-l);border-color:#bfdbfe;}
+/* ─── Needs Action list subtypes ─── */
+.na-urgency{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;}
+.na-urgency.urgent{color:var(--red);}
+.na-urgency.waiting{color:var(--orange);}
+.na-urgency.planned{color:var(--blue-d);}
+.na-summary-text{font-size:12px;color:var(--ts);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5;word-break:break-all;position:relative;cursor:default;}
+/* hover tooltip for summary */
+.na-summary-wrap{position:relative;width:190px;flex-shrink:0;}
+.na-summary-wrap .na-tooltip{display:none;position:absolute;left:0;top:100%;margin-top:4px;background:var(--tp);color:#fff;font-size:12px;line-height:1.6;padding:8px 11px;border-radius:7px;width:260px;z-index:100;box-shadow:0 4px 16px rgba(0,0,0,.18);word-break:break-all;}
+.na-summary-wrap:hover .na-tooltip{display:block;}
+/* hover action reveal */
+.lr-action{width:110px;flex-shrink:0;display:flex;justify-content:flex-end;opacity:0;transition:opacity .15s;}
+.lead-row:hover .lr-action{opacity:1;}
+/* date input in modal */
+.date-input{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;color:var(--tp);background:var(--surface);outline:none;}
+.date-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-l);}
+/* type filter dropdown */
+.type-filter-wrap{position:relative;}
+.type-filter-dropdown{display:none;position:absolute;top:calc(100% + 4px);left:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.1);min-width:140px;z-index:50;overflow:hidden;}
+.type-filter-dropdown.open{display:block;}
+.type-filter-item{padding:8px 14px;font-size:13px;cursor:pointer;color:var(--tp);}
+.type-filter-item:hover{background:var(--bg);}
+.type-filter-item.active{color:var(--blue);font-weight:500;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ SIDEBAR ═══════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">D</div>
+    <span class="logo-text">DealMax</span>
+  </div>
+  <nav class="nav">
+    <div class="nav-item" id="nav-campaigns" onclick="goCampaigns()">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2.5" width="13" height="10" rx="1.5"/><path d="M5 6.5h6M5 9h4"/></svg>Campaigns
+    </div>
+    <div class="nav-item" id="nav-leads" onclick="goLeads()" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 13c0-2.5 2-3.5 4.5-3.5s4.5 1 4.5 3.5"/><path d="M11 3.5l3 2.5-3 2.5"/></svg>Accounts &amp; Leads
+      </div>
+      <span class="badge" id="nav-total-badge" style="background:var(--red);">11</span>
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1.5,11 5,7.5 8,9.5 11.5,4.5 14.5,6.5"/></svg>Analytics
+    </div>
+    <div class="nav-item">
+      <svg class="nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 2.5h11v3l-3.5 3.5v4.5l-4-2V9L2.5 5.5V2.5z"/></svg>Knowledge Base
+    </div>
+  </nav>
+  <div class="nav-section">Chat</div>
+  <div class="chat-list">
+    <div class="chat-item active">AI Marketing Automation for ...</div>
+    <div class="chat-item">AI Sales Automation for Ente...</div>
+    <div class="chat-item">Lead Solutions for Financial ...</div>
+    <div class="chat-item">LinkedIn Marketing Automati...</div>
+    <div class="chat-item">AI Sales Automation for B2B ...</div>
+    <div class="chat-item">Web Data Extraction - IT &amp; R...</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="avatar">C</div>
+      <div class="user-email"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e4878c818a888da4978f8d818196ca878b89">[email&#160;protected]</a></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════ SCREEN: Campaigns ═══════════ -->
+<div class="screen active" id="screen-campaigns">
+  <div class="page-header"><div class="page-title">Campaigns</div></div>
+  <div class="page-content">
+    <div class="stats-row">
+      <!-- Sent -->
+      <div class="stat-card" style="padding:12px 14px;">
+        <div class="stat-label">Requests Sent</div>
+        <div class="stat-value">55</div>
+      </div>
+      <!-- Accepted + conversion -->
+      <div class="stat-card" style="padding:12px 14px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <div class="stat-label">Accepted</div>
+          <div style="font-size:11px;color:var(--green);font-weight:500;background:var(--green-l);padding:2px 7px;border-radius:20px;white-space:nowrap;">18.2% 转化</div>
+        </div>
+        <div class="stat-value">10</div>
+      </div>
+      <!-- Replies + conversion -->
+      <div class="stat-card" style="padding:12px 14px;">
+        <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;">
+          <div class="stat-label">Replies</div>
+          <div style="font-size:11px;color:var(--purple);font-weight:500;background:var(--purple-l);padding:2px 7px;border-radius:20px;white-space:nowrap;">5.45% 转化</div>
+        </div>
+        <div class="stat-value">3</div>
+      </div>
+      <!-- Interest Rate -->
+      <div class="stat-card" style="padding:12px 14px;">
+        <div class="stat-label">Interest Rate</div>
+        <div class="stat-value">1.82%</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th class="cb-cell"><input type="checkbox"></th>
+          <th>Campaign</th>
+          <th>Sent</th>
+          <th>Accepted</th>
+          <th>Replies</th>
+          <th>Reply Rate</th>
+          <th>Status</th>
+          <th>运行模式</th>
+          <th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td class="cb-cell"><input type="checkbox"></td>
+            <td>AI Marketing Automation for B2B SaaS</td>
+            <td>0</td><td>0</td><td>0</td><td>—</td>
+            <td><span class="pill draft"><span class="pill-dot"></span>Draft</span></td>
+            <td><span class="pill copilot">🤝 Copilot</span></td>
+            <td><div class="row-actions"><button class="btn btn-dark btn-sm" onclick="openModeModal('AI Marketing Automation for B2B SaaS','copilot')">▶ 启动</button><div class="btn-icon">···</div></div></td>
+          </tr>
+          <tr>
+            <td class="cb-cell"><input type="checkbox"></td>
+            <td>AI Sales Automation for Enterprise SaaS</td>
+            <td>0</td><td>0</td><td>0</td><td>—</td>
+            <td><span class="pill executing"><span class="pill-dot"></span>Executing</span></td>
+            <td><span class="pill auto">⚡ 全自动</span></td>
+            <td><div class="row-actions"><button class="btn btn-outline btn-sm">⏸ 暂停</button><div class="btn-icon">···</div></div></td>
+          </tr>
+          <tr>
+            <td class="cb-cell"><input type="checkbox"></td>
+            <td>Lead Solutions for Financial Services &amp; Tech</td>
+            <td>12</td><td>4</td><td>3</td><td>25%</td>
+            <td style="white-space:nowrap;">
+              <span class="pill executing"><span class="pill-dot"></span>Executing</span>
+              <br>
+              <span onclick="goLeads();switchTab('pending-review')" style="display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:2px 7px;background:#fff7ed;border:1px solid #fed7aa;border-radius:20px;font-size:11px;font-weight:600;color:var(--orange);cursor:pointer;white-space:nowrap;" title="点击查看待审核列表">⏳ 8 条待审核</span>
+            </td>
+            <td style="white-space:nowrap;"><span class="pill copilot">🤝 Copilot</span></td>
+            <td><div class="row-actions"><button class="btn btn-outline btn-sm">⏸ 暂停</button><div class="btn-icon">···</div></div></td>
+          </tr>
+          <tr>
+            <td class="cb-cell"><input type="checkbox"></td>
+            <td>LinkedIn Marketing Automation - B2B SaaS</td>
+            <td>0</td><td>0</td><td>0</td><td>—</td>
+            <td><span class="pill draft"><span class="pill-dot"></span>Draft</span></td>
+            <td><span style="color:var(--tm);font-size:12px">未设置</span></td>
+            <td><div class="row-actions"><button class="btn btn-dark btn-sm" onclick="openModeModal('LinkedIn Marketing Automation - B2B SaaS',null)">▶ 启动</button><div class="btn-icon">···</div></div></td>
+          </tr>
+          <tr>
+            <td class="cb-cell"><input type="checkbox"></td>
+            <td>AI Sales Automation for B2B SaaS</td>
+            <td>43</td><td>6</td><td>0</td><td>0%</td>
+            <td><span class="pill paused"><span class="pill-dot"></span>Paused</span></td>
+            <td><span class="pill auto">⚡ 全自动</span></td>
+            <td><div class="row-actions"><button class="btn btn-dark btn-sm" onclick="openModeModal('AI Sales Automation for B2B SaaS','auto')">▶ 继续</button><div class="btn-icon">···</div></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: Leads ═══════════ -->
+<div class="screen" id="screen-leads">
+  <div class="page-header">
+    <div style="display:flex;gap:20px;margin-bottom:2px;">
+      <div style="font-size:13px;color:var(--ts);padding:6px 0 12px;cursor:pointer">Accounts</div>
+      <div style="font-size:13px;font-weight:600;padding:6px 0 12px;border-bottom:2px solid var(--tp);cursor:pointer">Leads</div>
+    </div>
+    <div class="tabs" id="leads-tabs" style="overflow-x:auto;white-space:nowrap;flex-wrap:nowrap;">
+      <div class="tab active" data-tab="needs-action" onclick="switchTab('needs-action',this)">⚡ Needs Action <span class="badge" id="badge-na">3</span></div>
+      <div class="tab" data-tab="pending-review" onclick="switchTab('pending-review',this)">Awaiting Approval <span class="badge orange" id="badge-pr">8</span></div>
+      <div class="tab" data-tab="all" onclick="switchTab('all',this)">All Leads <span style="color:var(--tm);font-size:12px;margin-left:2px">125</span></div>
+      <div class="tab" data-tab="pending" onclick="switchTab('pending',this)">Pending</div>
+      <div class="tab" data-tab="connected" onclick="switchTab('connected',this)">Connected <span style="color:var(--tm);font-size:12px;margin-left:2px">10</span></div>
+      <div class="tab" data-tab="replied" onclick="switchTab('replied',this)">Replied <span style="color:var(--tm);font-size:12px;margin-left:2px">3</span></div>
+      <div class="tab" data-tab="closed" onclick="switchTab('closed',this)">Closed</div>
+    </div>
+  </div>
+
+  <!-- Shared filter bar (hidden for needs-action tab which has its own) -->
+  <div id="shared-filter-bar" style="padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0;">
+    <div class="filters" style="margin-bottom:0;">
+      <div class="filter-input" style="flex:1;max-width:280px;">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+        名称、公司、职位
+      </div>
+      <div class="filter-sel">任务 ▾</div>
+      <div class="filter-sel">类型 ▾</div>
+      <div class="filter-clear">清空</div>
+    </div>
+  </div>
+
+  <!-- ── Needs Action ── -->
+  <div id="tab-needs-action" style="flex:1;overflow-y:auto;min-height:0;">
+    <!-- Filter bar for NA tab -->
+    <div style="padding:10px 16px 0;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-light);padding-bottom:10px;flex-shrink:0;">
+      <div class="filter-input" style="max-width:220px;">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+        名称、公司
+      </div>
+      <div class="filter-sel" style="position:relative;">
+        <div class="type-filter-wrap">
+          <div class="filter-sel" id="na-type-filter-btn" onclick="toggleNATypeFilter()" style="cursor:pointer;user-select:none;">类型：全部 ▾</div>
+          <div class="type-filter-dropdown" id="na-type-dropdown">
+            <div class="type-filter-item active" onclick="setNATypeFilter('all',this)">全部</div>
+            <div class="type-filter-item" onclick="setNATypeFilter('replied',this)">💬 客户已回复</div>
+            <div class="type-filter-item" onclick="setNATypeFilter('planned',this)">📅 计划跟进</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="leads-list-head" style="margin-top:0;">
+      <span class="llh-col llh-name">名称</span>
+      <span class="llh-col" style="width:120px;flex-shrink:0;">类型</span>
+      <span class="llh-col" style="width:190px;flex-shrink:0;">摘要</span>
+      <span class="llh-col llh-time">等待 / 计划</span>
+      <span class="llh-col llh-camp">Campaign</span>
+      <span class="llh-col" style="width:110px;flex-shrink:0;"></span>
+    </div>
+    <div class="leads-list" id="na-leads-list">
+      <!-- A类 row 0 -->
+      <div class="lead-row na-row" data-type="replied" onclick="openNADetail(0)">
+        <div class="lr-name">
+          <div class="lr-av" style="background:#dbeafe;color:#1d4ed8">T</div>
+          <div class="lr-info">
+            <div class="lr-fullname">Theresa Bauer</div>
+            <div class="lr-meta"><span class="lr-icon">▤</span> Senior Software Architect</div>
+            <div class="lr-meta"><span class="lr-icon">⬡</span> TechCorp</div>
+          </div>
+        </div>
+        <div style="width:120px;flex-shrink:0;"><span class="pill replied" style="font-size:11px;">💬 客户已回复</span></div>
+        <div class="na-summary-wrap">
+          <div class="na-summary-text">对方表示这正是团队筹划的方向，主动邀约深入沟通，意向强烈</div>
+          <div class="na-tooltip">对方表示这正是团队筹划的方向，主动邀约深入沟通，意向强烈，建议尽快回复并提供 Demo 时间</div>
+        </div>
+        <div class="lr-time"><span class="na-urgency urgent" id="na-wait-0">⏰ 已等待 18m</span></div>
+        <div class="lr-camp"><span class="camp-tag camp-blue">✓ Keven–Test</span></div>
+        <div class="lr-action"><button class="btn btn-purple btn-sm" onclick="event.stopPropagation();openNADetail(0)">AI 辅助回复 →</button></div>
+      </div>
+      <!-- A类 row 1 -->
+      <div class="lead-row na-row" data-type="replied" onclick="openNADetail(1)">
+        <div class="lr-name">
+          <div class="lr-av" style="background:#dcfce7;color:#15803d">K</div>
+          <div class="lr-info">
+            <div class="lr-fullname">Kevin Liu</div>
+            <div class="lr-meta"><span class="lr-icon">▤</span> VP Sales</div>
+            <div class="lr-meta"><span class="lr-icon">⬡</span> Stripe</div>
+          </div>
+        </div>
+        <div style="width:120px;flex-shrink:0;"><span class="pill replied" style="font-size:11px;">💬 客户已回复</span></div>
+        <div class="na-summary-wrap">
+          <div class="na-summary-text">预算已锁定，建议明年 Q1 再联系，态度中性，无明确拒绝</div>
+          <div class="na-tooltip">预算已锁定，建议明年 Q1 再联系，态度中性，无明确拒绝，可安排计划跟进</div>
+        </div>
+        <div class="lr-time"><span class="na-urgency waiting">⏰ 已等待 2h</span></div>
+        <div class="lr-camp"><span class="camp-tag camp-gray">◎ Lead Solutions</span></div>
+        <div class="lr-action"><button class="btn btn-purple btn-sm" onclick="event.stopPropagation();openNADetail(1)">AI 辅助回复 →</button></div>
+      </div>
+      <!-- B类 row 2 -->
+      <div class="lead-row na-row" data-type="planned" onclick="openNADetail(2)">
+        <div class="lr-name">
+          <div class="lr-av" style="background:#fce7f3;color:#be185d">M</div>
+          <div class="lr-info">
+            <div class="lr-fullname">Maya Patel</div>
+            <div class="lr-meta"><span class="lr-icon">▤</span> Head of Revenue</div>
+            <div class="lr-meta"><span class="lr-icon">⬡</span> Notion</div>
+          </div>
+        </div>
+        <div style="width:120px;flex-shrink:0;"><span class="pill" style="font-size:11px;background:var(--blue-l);color:var(--blue-d);border:1px solid #bfdbfe;">📅 计划跟进</span></div>
+        <div class="na-summary-wrap">
+          <div class="na-summary-text">已有竞品方案，30天后跟进确认是否考虑切换</div>
+          <div class="na-tooltip">已有竞品方案，30天后跟进确认是否考虑切换，关注点是集成复杂度和迁移成本</div>
+        </div>
+        <div class="lr-time"><span class="na-urgency planned">📅 2026-04-09</span></div>
+        <div class="lr-camp"><span class="camp-tag camp-blue">✓ AI Marketing</span></div>
+        <div class="lr-action"><button class="btn btn-outline btn-sm" onclick="event.stopPropagation();openNADetail(2)">查看详情 →</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Awaiting Approval ── -->
+  <div id="tab-pending-review" style="display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0;">
+    <div style="flex:1;overflow-y:auto;">
+      <div class="leads-list-head">
+        <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" id="master-cb" onchange="onMasterCheck(this)"></div>
+        <span class="llh-col llh-name">名称</span>
+        <span class="llh-col" style="width:130px">待审核节点</span>
+        <span class="llh-col llh-camp">Campaign</span>
+        <span class="llh-col llh-time">等待时长</span>
+        <span class="llh-col llh-action"></span>
+      </div>
+      <div class="batch-bar" id="batch-bar"><span class="batch-info" id="batch-info-text">已选 0 条</span><button class="btn btn-blue btn-sm" style="margin-left:auto" onclick="openBatchConfirm()">批量审核通过</button></div>
+      <div class="leads-list" id="review-tbody">
+        <div class="lead-row">
+          <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" class="rc" onchange="onReviewCheck()"></div>
+          <div class="lr-name">
+            <div class="lr-av" style="background:#dbeafe;color:#1d4ed8">D</div>
+            <div class="lr-info"><div class="lr-fullname">Derek Conlin</div><div class="lr-meta"><span class="lr-icon">▤</span> COO + Co-Founder, ReFiBuy.ai</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div>
+          </div>
+          <div style="width:130px;flex-shrink:0;"><span class="pill review-node">好友请求</span></div>
+          <div class="lr-camp"><span class="camp-tag camp-blue">✓ Lead Solutions</span></div>
+          <div class="lr-time"><span class="wait-urgent">2小时前</span></div>
+          <div class="lr-action"><button class="btn btn-blue btn-sm" onclick="openCopilotDetail(0)">审核草稿</button></div>
+        </div>
+        <div class="lead-row">
+          <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" class="rc" onchange="onReviewCheck()"></div>
+          <div class="lr-name">
+            <div class="lr-av" style="background:#dcfce7;color:#15803d">S</div>
+            <div class="lr-info"><div class="lr-fullname">Sarah Chen</div><div class="lr-meta"><span class="lr-icon">▤</span> VP of Sales</div><div class="lr-meta"><span class="lr-icon">⬡</span> Stripe</div></div>
+          </div>
+          <div style="width:130px;flex-shrink:0;"><span class="pill review-node">第1轮跟进</span></div>
+          <div class="lr-camp"><span class="camp-tag camp-gray">◎ AI Marketing Automation</span></div>
+          <div class="lr-time"><span class="wait-normal">5小时前</span></div>
+          <div class="lr-action"><button class="btn btn-blue btn-sm" onclick="openCopilotDetail(1)">审核草稿</button></div>
+        </div>
+        <div class="lead-row">
+          <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" class="rc" onchange="onReviewCheck()"></div>
+          <div class="lr-name">
+            <div class="lr-av" style="background:#fef9c3;color:#854d0e">M</div>
+            <div class="lr-info"><div class="lr-fullname">Michael Torres</div><div class="lr-meta"><span class="lr-icon">▤</span> Sales Director, APAC</div><div class="lr-meta"><span class="lr-icon">⬡</span> Salesforce</div></div>
+          </div>
+          <div style="width:130px;flex-shrink:0;"><span class="pill review-node">第2轮跟进</span></div>
+          <div class="lr-camp"><span class="camp-tag camp-blue">✓ Lead Solutions</span></div>
+          <div class="lr-time"><span class="wait-normal">1天前</span></div>
+          <div class="lr-action"><button class="btn btn-blue btn-sm" onclick="openCopilotDetail(2)">审核草稿</button></div>
+        </div>
+        <div class="lead-row">
+          <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" class="rc" onchange="onReviewCheck()"></div>
+          <div class="lr-name">
+            <div class="lr-av" style="background:#fce7f3;color:#be185d">A</div>
+            <div class="lr-info"><div class="lr-fullname">Anna Kovacs</div><div class="lr-meta"><span class="lr-icon">▤</span> Head of BD</div><div class="lr-meta"><span class="lr-icon">⬡</span> HubSpot</div></div>
+          </div>
+          <div style="width:130px;flex-shrink:0;"><span class="pill review-node">好友请求</span></div>
+          <div class="lr-camp"><span class="camp-tag camp-gray">◎ AI Marketing Automation</span></div>
+          <div class="lr-time"><span class="wait-normal">1天前</span></div>
+          <div class="lr-action"><button class="btn btn-blue btn-sm" onclick="openCopilotDetail(3)">审核草稿</button></div>
+        </div>
+        <div class="lead-row">
+          <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" class="rc" onchange="onReviewCheck()"></div>
+          <div class="lr-name">
+            <div class="lr-av" style="background:#ede9fe;color:#6d28d9">R</div>
+            <div class="lr-info"><div class="lr-fullname">Ryan Park</div><div class="lr-meta"><span class="lr-icon">▤</span> SDR Team Lead</div><div class="lr-meta"><span class="lr-icon">⬡</span> Outreach.io</div></div>
+          </div>
+          <div style="width:130px;flex-shrink:0;"><span class="pill review-node">第1轮跟进</span></div>
+          <div class="lr-camp"><span class="camp-tag camp-blue">✓ Lead Solutions</span></div>
+          <div class="lr-time"><span class="wait-normal">2天前</span></div>
+          <div class="lr-action"><button class="btn btn-blue btn-sm" onclick="openCopilotDetail(4)">审核草稿</button></div>
+        </div>
+        <div class="lead-row">
+          <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" class="rc" onchange="onReviewCheck()"></div>
+          <div class="lr-name">
+            <div class="lr-av" style="background:#dbeafe;color:#1d4ed8">J</div>
+            <div class="lr-info"><div class="lr-fullname">Jennifer Wu</div><div class="lr-meta"><span class="lr-icon">▤</span> VP Sales Ops</div><div class="lr-meta"><span class="lr-icon">⬡</span> Zendesk</div></div>
+          </div>
+          <div style="width:130px;flex-shrink:0;"><span class="pill review-node">第3轮跟进</span></div>
+          <div class="lr-camp"><span class="camp-tag camp-blue">✓ Lead Solutions</span></div>
+          <div class="lr-time"><span class="wait-normal">2天前</span></div>
+          <div class="lr-action"><button class="btn btn-blue btn-sm" onclick="openCopilotDetail(5)">审核草稿</button></div>
+        </div>
+        <div class="lead-row">
+          <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" class="rc" onchange="onReviewCheck()"></div>
+          <div class="lr-name">
+            <div class="lr-av" style="background:#fef9c3;color:#854d0e">T</div>
+            <div class="lr-info"><div class="lr-fullname">Thomas Müller</div><div class="lr-meta"><span class="lr-icon">▤</span> Business Development</div><div class="lr-meta"><span class="lr-icon">⬡</span> SAP</div></div>
+          </div>
+          <div style="width:130px;flex-shrink:0;"><span class="pill review-node">好友请求</span></div>
+          <div class="lr-camp"><span class="camp-tag camp-gray">◎ AI Marketing Automation</span></div>
+          <div class="lr-time"><span class="wait-normal">3天前</span></div>
+          <div class="lr-action"><button class="btn btn-blue btn-sm" onclick="openCopilotDetail(6)">审核草稿</button></div>
+        </div>
+        <div class="lead-row">
+          <div style="width:36px;flex-shrink:0;padding-left:16px;"><input type="checkbox" class="rc" onchange="onReviewCheck()"></div>
+          <div class="lr-name">
+            <div class="lr-av" style="background:#dcfce7;color:#15803d">L</div>
+            <div class="lr-info"><div class="lr-fullname">Laura Hoffman</div><div class="lr-meta"><span class="lr-icon">▤</span> Sales Manager</div><div class="lr-meta"><span class="lr-icon">⬡</span> Gartner</div></div>
+          </div>
+          <div style="width:130px;flex-shrink:0;"><span class="pill review-node">第2轮跟进</span></div>
+          <div class="lr-camp"><span class="camp-tag camp-gray">◎ AI Marketing Automation</span></div>
+          <div class="lr-time"><span class="wait-normal">4天前</span></div>
+          <div class="lr-action"><button class="btn btn-blue btn-sm" onclick="openCopilotDetail(7)">审核草稿</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── All Leads ── -->
+  <div id="tab-all" style="display:none;flex:1;overflow-y:auto;min-height:0;">
+    <div class="leads-list-head">
+      <span class="llh-col llh-name">名称</span>
+      <span class="llh-col llh-status">状态</span>
+      <span class="llh-col llh-time">上次活动时间 ↕</span>
+      <span class="llh-col llh-camp">Campaigns</span>
+    </div>
+    <div class="leads-list">
+      <div class="lead-row" onclick="openNADetail(0)">
+        <div class="lr-name"><div class="lr-av" style="background:#dbeafe;color:#1d4ed8">T</div><div class="lr-info"><div class="lr-fullname">Theresa Bauer</div><div class="lr-meta"><span class="lr-icon">▤</span> Head Of Customer Experience</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div></div>
+        <div class="lr-status"><span class="lstat lstat-reply">Meeting Request</span></div>
+        <div class="lr-time">2 months ago</div>
+        <div class="lr-camp"><span class="camp-tag camp-blue">✓ Keven–Test Campaign</span></div>
+      </div>
+      <div class="lead-row">
+        <div class="lr-name"><div class="lr-av" style="background:#fce7f3;color:#be185d">L</div><div class="lr-info"><div class="lr-fullname">lou blanchard</div><div class="lr-meta"><span class="lr-icon">▤</span> Head Of Customer Experience</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div></div>
+        <div class="lr-status"><span class="lstat lstat-reply">Meeting Request</span></div>
+        <div class="lr-time">2 months ago</div>
+        <div class="lr-camp"><span class="camp-tag camp-gray">◎ Test Campaign</span></div>
+      </div>
+      <div class="lead-row">
+        <div class="lr-name"><div class="lr-av" style="background:#fef9c3;color:#854d0e">S</div><div class="lr-info"><div class="lr-fullname">sue schuetz</div><div class="lr-meta"><span class="lr-icon">▤</span> Head Of Customer Experience</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div></div>
+        <div class="lr-status"><span class="lstat lstat-wrong">Wrong Person</span></div>
+        <div class="lr-time">2 months ago</div>
+        <div class="lr-camp"><span class="camp-tag camp-blue">✓ Campaign</span></div>
+      </div>
+      <div class="lead-row" onclick="openCopilotDetail(0)">
+        <div class="lr-name"><div class="lr-av" style="background:#dcfce7;color:#15803d">D</div><div class="lr-info"><div class="lr-fullname">Derek Conlin</div><div class="lr-meta"><span class="lr-icon">▤</span> COO + Co-Founder</div><div class="lr-meta"><span class="lr-icon">⬡</span> ReFiBuy.ai</div></div></div>
+        <div class="lr-status"><span class="lstat lstat-connected">Connected</span></div>
+        <div class="lr-time">2 months ago</div>
+        <div class="lr-camp"><span class="camp-tag camp-blue">✓ Keven–Test Campaign</span></div>
+      </div>
+      <div class="lead-row">
+        <div class="lr-name"><div class="lr-av" style="background:#ede9fe;color:#6d28d9">N</div><div class="lr-info"><div class="lr-fullname">Natasha Franzen</div><div class="lr-meta"><span class="lr-icon">▤</span> Executive &amp; Operator</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div></div>
+        <div class="lr-status"><span class="lstat lstat-pending">Pending</span></div>
+        <div class="lr-time">2 months ago</div>
+        <div class="lr-camp"><span class="camp-tag camp-gray">◎ Web Data Extraction</span></div>
+      </div>
+      <div class="lead-row">
+        <div class="lr-name"><div class="lr-av" style="background:#fce7f3;color:#be185d">S</div><div class="lr-info"><div class="lr-fullname">schuetz</div><div class="lr-meta"><span class="lr-icon">▤</span> Head Of Customer Experience</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div></div>
+        <div class="lr-status"><span class="lstat lstat-wrong">Wrong Person</span></div>
+        <div class="lr-time">2 months ago</div>
+        <div class="lr-camp"><span class="camp-tag camp-gray">◎ Campaign</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Pending ── -->
+  <div id="tab-pending" style="display:none;flex:1;overflow-y:auto;min-height:0;">
+    <div class="leads-list-head"><span class="llh-col llh-name">名称</span><span class="llh-col llh-status">状态</span><span class="llh-col llh-time">上次活动时间 ↕</span><span class="llh-col llh-camp">Campaigns</span></div>
+    <div class="leads-list">
+      <div class="lead-row"><div class="lr-name"><div class="lr-av" style="background:#ede9fe;color:#6d28d9">N</div><div class="lr-info"><div class="lr-fullname">Natasha Franzen</div><div class="lr-meta"><span class="lr-icon">▤</span> Executive &amp; Operator</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div></div><div class="lr-status"><span class="lstat lstat-pending">Pending</span></div><div class="lr-time">2026-02-06</div><div class="lr-camp"><span class="camp-tag camp-gray">◎ Web Data Extraction</span></div></div>
+      <div class="lead-row"><div class="lr-name"><div class="lr-av" style="background:#dbeafe;color:#1d4ed8">D</div><div class="lr-info"><div class="lr-fullname">Daniel Oberes</div><div class="lr-meta"><span class="lr-icon">▤</span> Strategy and Operations Leader</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div></div><div class="lr-status"><span class="lstat lstat-pending">Pending</span></div><div class="lr-time">2026-02-04</div><div class="lr-camp"><span class="camp-tag camp-gray">◎ Web Data Extraction</span></div></div>
+      <div class="lead-row"><div class="lr-name"><div class="lr-av" style="background:#dcfce7;color:#15803d">L</div><div class="lr-info"><div class="lr-fullname">Liron Mandelbaum</div><div class="lr-meta"><span class="lr-icon">▤</span> COO — Product-led growth</div><div class="lr-meta"><span class="lr-icon">⬡</span> skieer</div></div></div><div class="lr-status"><span class="lstat lstat-pending">Pending</span></div><div class="lr-time">2026-02-09</div><div class="lr-camp"><span class="camp-tag camp-gray">◎ Web Data Extraction</span></div></div>
+    </div>
+  </div>
+
+  <!-- ── Connected ── -->
+  <div id="tab-connected" style="display:none;flex:1;overflow-y:auto;min-height:0;">
+    <div class="leads-list-head"><span class="llh-col llh-name">名称</span><span class="llh-col llh-status">状态</span><span class="llh-col llh-time">上次活动时间 ↕</span><span class="llh-col llh-camp">Campaigns</span></div>
+    <div class="leads-list">
+      <div class="lead-row" onclick="openCopilotDetail(0)"><div class="lr-name"><div class="lr-av" style="background:#dcfce7;color:#15803d">D</div><div class="lr-info"><div class="lr-fullname">Derek Conlin</div><div class="lr-meta"><span class="lr-icon">▤</span> COO + Co-Founder</div><div class="lr-meta"><span class="lr-icon">⬡</span> ReFiBuy.ai</div></div></div><div class="lr-status"><span class="lstat lstat-connected">Connected</span></div><div class="lr-time">2026-02-10</div><div class="lr-camp"><span class="camp-tag camp-blue">✓ Lead Solutions</span></div></div>
+      <div class="lead-row" onclick="openCopilotDetail(1)"><div class="lr-name"><div class="lr-av" style="background:#dcfce7;color:#15803d">S</div><div class="lr-info"><div class="lr-fullname">Sarah Chen</div><div class="lr-meta"><span class="lr-icon">▤</span> VP of Sales</div><div class="lr-meta"><span class="lr-icon">⬡</span> Stripe</div></div></div><div class="lr-status"><span class="lstat lstat-connected">Connected</span></div><div class="lr-time">2026-02-14</div><div class="lr-camp"><span class="camp-tag camp-blue">✓ AI Marketing</span></div></div>
+    </div>
+  </div>
+
+  <!-- ── Replied ── -->
+  <div id="tab-replied" style="display:none;flex:1;overflow-y:auto;min-height:0;">
+    <div class="leads-list-head"><span class="llh-col llh-name">名称</span><span class="llh-col llh-status">状态</span><span class="llh-col llh-time">上次活动时间 ↕</span><span class="llh-col llh-camp">Campaigns</span></div>
+    <div class="leads-list">
+      <div class="lead-row" onclick="openNADetail(0)"><div class="lr-name"><div class="lr-av" style="background:#dbeafe;color:#1d4ed8">T</div><div class="lr-info"><div class="lr-fullname">Theresa Bauer</div><div class="lr-meta"><span class="lr-icon">▤</span> Senior Software Architect</div><div class="lr-meta"><span class="lr-icon">⬡</span> TechCorp Singapore</div></div></div><div class="lr-status"><span class="lstat lstat-reply">Meeting Request</span></div><div class="lr-time">18分钟前</div><div class="lr-camp"><span class="camp-tag camp-blue">✓ AI Marketing</span></div></div>
+      <div class="lead-row" onclick="openNADetail(1)"><div class="lr-name"><div class="lr-av" style="background:#dcfce7;color:#15803d">K</div><div class="lr-info"><div class="lr-fullname">Kevin Liu</div><div class="lr-meta"><span class="lr-icon">▤</span> VP Sales</div><div class="lr-meta"><span class="lr-icon">⬡</span> Stripe</div></div></div><div class="lr-status"><span class="lstat lstat-neutral">Interested</span></div><div class="lr-time">2小时前</div><div class="lr-camp"><span class="camp-tag camp-gray">◎ Lead Solutions</span></div></div>
+      <div class="lead-row" onclick="openNADetail(2)"><div class="lr-name"><div class="lr-av" style="background:#fce7f3;color:#be185d">M</div><div class="lr-info"><div class="lr-fullname">Maya Patel</div><div class="lr-meta"><span class="lr-icon">▤</span> Head of Revenue</div><div class="lr-meta"><span class="lr-icon">⬡</span> Notion</div></div></div><div class="lr-status"><span class="lstat lstat-wrong">Wrong Person</span></div><div class="lr-time">5小时前</div><div class="lr-camp"><span class="camp-tag camp-blue">✓ AI Marketing</span></div></div>
+    </div>
+  </div>
+
+  <!-- ── Closed ── -->
+  <div id="tab-closed" style="display:none;flex:1;overflow-y:auto;min-height:0;">
+    <div class="leads-list-head"><span class="llh-col llh-name">名称</span><span class="llh-col llh-status">状态</span><span class="llh-col llh-time">上次活动时间 ↕</span><span class="llh-col llh-camp">Campaigns</span></div>
+    <div class="leads-list">
+      <div class="lead-row"><div class="lr-name"><div class="lr-av" style="background:#f1f5f9;color:#64748b">J</div><div class="lr-info"><div class="lr-fullname">James Whitfield</div><div class="lr-meta"><span class="lr-icon">▤</span> Director of Sales</div><div class="lr-meta"><span class="lr-icon">⬡</span> Oracle</div></div></div><div class="lr-status"><span class="lstat lstat-closed">Closed</span></div><div class="lr-time">1 week ago</div><div class="lr-camp"><span class="camp-tag camp-gray">◎ Lead Solutions</span></div></div>
+      <div class="lead-row"><div class="lr-name"><div class="lr-av" style="background:#f1f5f9;color:#64748b">P</div><div class="lr-info"><div class="lr-fullname">Patricia Wong</div><div class="lr-meta"><span class="lr-icon">▤</span> VP Marketing</div><div class="lr-meta"><span class="lr-icon">⬡</span> Adobe</div></div></div><div class="lr-status"><span class="lstat lstat-closed">Closed</span></div><div class="lr-time">2 weeks ago</div><div class="lr-camp"><span class="camp-tag camp-gray">◎ AI Marketing</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screen-detail">
+  <!-- Breadcrumb + prev/next -->
+  <div class="detail-bar">
+    <span class="bc-back" onclick="goLeads();switchTab('pending-review')">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg>返回待审核
+    </span>
+    <span class="bc-sep">/</span>
+    <span class="bc-current" id="cp-bc-name">Derek Conlin</span>
+    <div class="nav-arrows">
+      <div class="nav-arrow" id="cp-prev" onclick="navCopilot(-1)" title="上一条">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg>
+      </div>
+      <span class="nav-counter" id="cp-counter">1 / 8</span>
+      <div class="nav-arrow" id="cp-next" onclick="navCopilot(1)" title="下一条">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-wrap">
+    <!-- Left -->
+    <div class="detail-left">
+      <!-- Closed banner -->
+      <div class="closed-banner" id="cp-closed-banner">
+        <span style="font-size:15px">🚫</span>
+        <span class="closed-banner-text"><strong>此线索已关闭</strong> · 自动化流程已终止</span>
+      </div>
+      <div class="detail-head">
+        <div class="lead-av lg" id="cp-av">D</div>
+        <div style="min-width:0;">
+          <div class="detail-name" id="cp-name">Derek Conlin</div>
+          <div class="detail-subtitle" id="cp-subtitle">COO + Co-Founder, ReFiBuy.ai · San Francisco, CA</div>
+          <div style="font-size:11.5px;color:var(--blue);margin-top:3px;display:flex;align-items:center;gap:4px;" id="cp-campaign-row">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 3V2M11 3V2M2 7h12"/></svg>
+            <span id="cp-campaign-name">Lead Solutions for Financial Services &amp; Tech</span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <span class="pill copilot">🤝 Copilot</span>
+          <!-- Status menu -->
+          <div class="status-menu-wrap">
+            <button class="btn btn-outline btn-sm" onclick="toggleMenu('cp-status-menu')">⋯ 操作</button>
+            <div class="status-menu" id="cp-status-menu">
+              <div class="status-menu-item" id="cp-mark-item" onclick="doManualStatus('needs-action','cp')"><span class="sm-icon">🔔</span>标记跟进</div>
+              <div class="status-menu-item" id="cp-edit-na-item" style="display:none" onclick="doManualStatus('needs-action','cp')"><span class="sm-icon">✏️</span>编辑跟进计划</div>
+              <div class="status-menu-item" id="cp-cancel-na-item" style="display:none" onclick="cancelMarkNA()"><span class="sm-icon">↩</span>取消跟进标记</div>
+              <div class="status-menu-item" id="cp-close-item" onclick="doManualStatus('closed','cp')"><span class="sm-icon">🚫</span>关闭线索</div>
+              <div class="status-menu-item" id="cp-restore-item" style="display:none" onclick="undoClose('cp')"><span class="sm-icon">↩</span>恢复线索</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="timeline" id="cp-timeline">
+        <div class="tl-label">行为记录 &amp; LinkedIn 对话</div>
+        <!-- System: AI matched -->
+        <div class="tl-item tl-sys">
+          <div class="tl-sys-row"><div class="tl-sys-line"></div><div class="tl-sys-content">2026-02-08 · AI 精筛通过，匹配 ICP：COO / 创始人，科技行业，美国</div><div class="tl-sys-line"></div></div>
+        </div>
+        <!-- System: Copilot pause -->
+        <div class="tl-item tl-sys">
+          <div class="tl-sys-row"><div class="tl-sys-line"></div><div class="tl-sys-content wait">🤝 Copilot 暂停 · 好友请求草稿已生成，等待审核 · 2026-02-10</div><div class="tl-sys-line"></div></div>
+        </div>
+      </div>
+      <div class="cp-panel">
+        <div class="cp-head">
+          <span style="font-size:15px">🤝</span>
+          <span class="cp-label">Copilot 审核</span>
+          <span class="cp-node" id="cp-node-label">好友请求</span>
+
+        </div>
+        <div class="cp-body">
+          <div class="draft-label">AI 生成草稿 · 可直接编辑</div>
+          <textarea class="draft-area" id="draft-a">Hi Derek, I came across your work at ReFiBuy.ai — the vision of bringing institutional-grade real estate investment to more buyers is genuinely compelling.
+
+I'm Elise from DealMax. We help B2B sales teams automate LinkedIn outreach without the manual grind — founders and COOs at your stage often find it useful for scaling pipeline.
+
+Would love to connect and share what we've seen work for similar companies.</textarea>
+          <div class="draft-btns" id="cp-draft-btns">
+            <button class="btn btn-ghost btn-sm" onclick="regenA()"><svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13.5 2A6.5 6.5 0 1 1 2 8.5"/><path d="M13.5 2v4h-4"/></svg>重新生成</button>
+            <button class="btn btn-blue btn-sm" style="margin-left:auto;padding:5px 16px;font-size:13px" onclick="doApproveA()">确认发送 →</button>
+          </div>
+          <!-- Sent state (shown after confirm) -->
+          <div id="cp-sent-state" style="display:none;padding:13px 14px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <div class="cp-sent-icon">✓</div>
+              <div>
+                <div class="cp-sent-msg">已发送</div>
+                <div class="cp-sent-sub" id="cp-sent-time">正在跳转下一条…</div>
+              </div>
+              <button class="btn btn-outline btn-sm" style="margin-left:auto" onclick="goLeads();switchTab('pending-review')">← 返回列表</button>
+            </div>
+            <div class="cp-sent-preview" id="cp-sent-preview"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Right: ICP detail panel -->
+    <div class="detail-right" id="cp-right-panel">
+      <div class="info-head">
+        <div class="info-head-title">联系人 &amp; ICP 分析</div>
+        <div class="info-tabs">
+          <div class="info-tab active" onclick="switchInfoTab('cp','company',this)">公司</div>
+          <div class="info-tab" onclick="switchInfoTab('cp','contact',this)">联系人</div>
+          <div class="info-tab" onclick="switchInfoTab('cp','opportunity',this)">商机</div>
+        </div>
+      </div>
+      <!-- Company tab -->
+      <div class="info-panel active" id="cp-tab-company">
+        <div class="overall-score">
+          <div><div class="score-num">87</div><div class="score-label">ICP 匹配分</div></div>
+          <div style="margin-left:8px"><div class="score-sub">高度匹配</div><div class="score-sub">建议优先跟进</div></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">公司信息</div>
+          <div class="info-row"><span class="info-k">公司名</span><span class="info-v">ReFiBuy.ai</span></div>
+          <div class="info-row"><span class="info-k">行业</span><span class="info-v">PropTech / FinTech</span></div>
+          <div class="info-row"><span class="info-k">类型</span><span class="info-v">Startup · Series A</span></div>
+          <div class="info-row"><span class="info-k">规模</span><span class="info-v match-ok">11-50 人 △</span></div>
+          <div class="info-row"><span class="info-k">总部</span><span class="info-v match-good">San Francisco, CA ✓</span></div>
+          <div class="info-row"><span class="info-k">融资</span><span class="info-v">$4.2M Seed</span></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">ICP 匹配维度得分</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-row"><span class="score-bar-label">行业</span><div class="score-bar-track"><div class="score-bar-fill" style="width:95%;background:var(--green)"></div></div><span class="score-bar-val" style="color:var(--green)">95</span></div>
+            <div class="score-bar-row"><span class="score-bar-label">地区</span><div class="score-bar-track"><div class="score-bar-fill" style="width:90%;background:var(--green)"></div></div><span class="score-bar-val" style="color:var(--green)">90</span></div>
+            <div class="score-bar-row"><span class="score-bar-label">公司规模</span><div class="score-bar-track"><div class="score-bar-fill" style="width:60%;background:var(--amber)"></div></div><span class="score-bar-val" style="color:var(--amber)">60</span></div>
+            <div class="score-bar-row"><span class="score-bar-label">业务场景</span><div class="score-bar-track"><div class="score-bar-fill" style="width:92%;background:var(--green)"></div></div><span class="score-bar-val" style="color:var(--green)">92</span></div>
+          </div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">关键词匹配</div>
+          <div class="tag-cloud">
+            <span class="tag green">B2B Sales</span><span class="tag green">PropTech</span><span class="tag green">早期创业</span><span class="tag blue">AI-driven</span><span class="tag blue">Series A</span><span class="tag amber">规模偏小</span>
+          </div>
+        </div>
+      </div>
+      <!-- Contact tab -->
+      <div class="info-panel" id="cp-tab-contact">
+        <div class="info-section">
+          <div class="info-sec-title">基本信息</div>
+          <div class="info-row"><span class="info-k">姓名</span><span class="info-v">Derek Conlin</span></div>
+          <div class="info-row"><span class="info-k">职位</span><span class="info-v match-good">COO + Co-Founder ✓</span></div>
+          <div class="info-row"><span class="info-k">决策权</span><span class="info-v match-good">核心决策者</span></div>
+          <div class="info-row"><span class="info-k">在职年限</span><span class="info-v">2年3个月</span></div>
+          <div class="info-row"><span class="info-k">LinkedIn</span><span class="info-v" style="color:var(--blue);cursor:pointer">查看主页 ↗</span></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">背景特征</div>
+          <div class="info-row"><span class="info-k">教育背景</span><span class="info-v">Stanford MBA</span></div>
+          <div class="info-row"><span class="info-k">前公司</span><span class="info-v">Zillow · 6年</span></div>
+          <div class="info-row"><span class="info-k">技术倾向</span><span class="info-v">较强</span></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">近期动态</div>
+          <div style="font-size:12.5px;color:var(--ts);line-height:1.6">发布了关于「PropTech中AI应用趋势」的文章，获得 342 次互动。转发了 Y Combinator 关于 AI Sales Tools 的帖子。</div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">个人标签</div>
+          <div class="tag-cloud">
+            <span class="tag green">决策者</span><span class="tag blue">技术背景</span><span class="tag blue">创业者</span><span class="tag gray">增长导向</span>
+          </div>
+        </div>
+      </div>
+      <!-- Opportunity tab -->
+      <div class="info-panel" id="cp-tab-opportunity">
+        <div class="info-section">
+          <div class="info-sec-title">商机阶段</div>
+          <div class="opp-stage">
+            <div class="opp-step done"><div class="opp-step-dot"></div><div class="opp-step-label">触达</div></div>
+            <div class="opp-connector done"></div>
+            <div class="opp-step current"><div class="opp-step-dot"></div><div class="opp-step-label">建立连接</div></div>
+            <div class="opp-connector"></div>
+            <div class="opp-step"><div class="opp-step-dot"></div><div class="opp-step-label">初步沟通</div></div>
+            <div class="opp-connector"></div>
+            <div class="opp-step"><div class="opp-step-dot"></div><div class="opp-step-label">Demo</div></div>
+            <div class="opp-connector"></div>
+            <div class="opp-step"><div class="opp-step-dot"></div><div class="opp-step-label">成交</div></div>
+          </div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">价值评估</div>
+          <div class="info-row"><span class="info-k">预估 ARR</span><span class="info-v">$12,000–$18,000</span></div>
+          <div class="info-row"><span class="info-k">成交概率</span><span class="info-v match-good">62%</span></div>
+          <div class="info-row"><span class="info-k">预计周期</span><span class="info-v">30–45 天</span></div>
+          <div class="info-row"><span class="info-k">优先级</span><span class="info-v match-good">🔥 高</span></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">痛点 &amp; 切入角度</div>
+          <div style="font-size:12.5px;color:var(--ts);line-height:1.7">
+            <div style="margin-bottom:6px">· 早期团队，sales资源有限，需提升outreach效率</div>
+            <div style="margin-bottom:6px">· 正在扩张 B2B 客户渠道，LinkedIn 是主要获客阵地</div>
+            <div>· 技术背景强，对 AI 工具接受度高，决策链短</div>
+          </div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">建议行动</div>
+          <div style="font-size:12.5px;color:var(--ts);line-height:1.7">
+            <div style="margin-bottom:6px">✓ 发送好友请求，附带简短个性化文案</div>
+            <div style="margin-bottom:6px">⏳ 接受后 3 天内发送第一轮跟进消息</div>
+            <div>📎 提供 PropTech 案例 PDF 或 ROI 测算模板</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: Needs Action Detail (Scene B) ═══════════ -->
+<div class="screen" id="screen-na">
+  <!-- Breadcrumb + prev/next -->
+  <div class="detail-bar">
+    <span class="bc-back" onclick="goLeads();switchTab('needs-action')">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg>返回 Needs Action
+    </span>
+    <span class="bc-sep">/</span>
+    <span class="bc-current" id="na-bc-name">Theresa Bauer</span>
+    <div class="nav-arrows">
+      <div class="nav-arrow" id="na-prev" onclick="navNA(-1)" title="上一条">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg>
+      </div>
+      <span class="nav-counter" id="na-counter">1 / 3</span>
+      <div class="nav-arrow" id="na-next" onclick="navNA(1)" title="下一条">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3l5 5-5 5"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="detail-wrap">
+    <!-- Left -->
+    <div class="detail-left">
+      <!-- Closed banner -->
+      <div class="closed-banner" id="na-closed-banner">
+        <span style="font-size:15px">🚫</span>
+        <span class="closed-banner-text"><strong>此线索已关闭</strong> · 自动化流程已终止</span>
+      </div>
+      <div class="detail-head">
+        <div class="lead-av lg" id="na-av">T</div>
+        <div style="min-width:0;">
+          <div class="detail-name" id="na-name">Theresa Bauer</div>
+          <div class="detail-subtitle" id="na-subtitle">Senior Software Architect | Cloud-Native Specialist · Singapore</div>
+          <div style="font-size:11.5px;color:var(--blue);margin-top:3px;display:flex;align-items:center;gap:4px;" id="na-campaign-row">
+            <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 3V2M11 3V2M2 7h12"/></svg>
+            <span id="na-campaign-name">AI Marketing Automation Campaign</span>
+          </div>
+        </div>
+        <div class="detail-actions">
+          <span class="pill replied" id="na-status-pill">Replied / Positive</span>
+          <div class="status-menu-wrap">
+            <button class="btn btn-outline btn-sm" onclick="toggleMenu('na-status-menu')">⋯ 操作</button>
+            <div class="status-menu" id="na-status-menu">
+              <div class="status-menu-item" id="na-mark-item" onclick="doManualStatus('needs-action','na')"><span class="sm-icon">🔔</span>标记跟进</div>
+              <div class="status-menu-item" id="na-edit-na-item" style="display:none" onclick="doManualStatus('needs-action','na')"><span class="sm-icon">✏️</span>编辑跟进计划</div>
+              <div class="status-menu-item" id="na-cancel-na-item" style="display:none" onclick="cancelMarkNA()"><span class="sm-icon">↩</span>取消跟进标记</div>
+              <div class="status-menu-item" id="na-close-item" onclick="doManualStatus('closed','na')"><span class="sm-icon">🚫</span>关闭线索</div>
+              <div class="status-menu-item" id="na-restore-item" style="display:none" onclick="undoClose('na')"><span class="sm-icon">↩</span>恢复线索</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Follow-up Banner (shown after manual mark) -->
+      <div class="followup-banner" id="na-followup-banner">
+        <span class="fb-icon">🔔</span>
+        <div class="fb-body">
+          <div class="fb-title">已标记跟进</div>
+          <div class="fb-note" id="na-banner-note"></div>
+          <div class="fb-meta" id="na-banner-meta"></div>
+        </div>
+        <span class="fb-clear" onclick="clearFollowupBanner()">清除标记</span>
+      </div>
+
+      <!-- Conversation -->
+      <div class="timeline" id="na-timeline">
+        <div class="tl-label">LinkedIn 对话记录</div>
+        <!-- System: matched -->
+        <div class="tl-item tl-sys">
+          <div class="tl-sys-row"><div class="tl-sys-line"></div><div class="tl-sys-content">Aug 8 · AI 精筛通过，开始自动化流程</div><div class="tl-sys-line"></div></div>
+        </div>
+        <!-- Right: agent sent connection request -->
+        <div class="tl-item tl-right">
+          <div class="tl-chat-row">
+            <div class="tl-chat-av agent">AI</div>
+            <div>
+              <div class="tl-bubble out">Hi Theresa, I came across your work at TechCorp — your focus on cloud-native architecture really resonates with what we're building at DealMax. Would love to connect.</div>
+              <div class="tl-meta">Aug 8, 09:14 · Agent 发送好友请求</div>
+            </div>
+          </div>
+        </div>
+        <!-- System: connected -->
+        <div class="tl-item tl-sys">
+          <div class="tl-sys-row"><div class="tl-sys-line"></div><div class="tl-sys-content sent-green">✓ Aug 9 · 对方已接受好友请求</div><div class="tl-sys-line"></div></div>
+        </div>
+        <!-- Right: agent follow-up -->
+        <div class="tl-item tl-right">
+          <div class="tl-chat-row">
+            <div class="tl-chat-av agent">AI</div>
+            <div>
+              <div class="tl-bubble out">想补充一条最新的行业调研：70%的制造企业计划在未来12个月内推进ERP升级。如果您也在考虑类似议题，我很乐意分享一些成功案例。</div>
+              <div class="tl-meta">Aug 10, 10:18 · Agent 发送</div>
+            </div>
+          </div>
+        </div>
+        <!-- Left: prospect replied -->
+        <div class="tl-item tl-left">
+          <div class="tl-chat-row">
+            <div class="tl-chat-av prospect">T</div>
+            <div>
+              <div class="tl-bubble pro">这正是我们正在筹划的方向，能不能约个时间深入聊聊？</div>
+              <div class="tl-meta">Aug 18, 10:18 · Theresa 回复</div>
+            </div>
+          </div>
+        </div>
+        <!-- System: AI draft ready -->
+        <div class="tl-item tl-sys">
+          <div class="tl-sys-row"><div class="tl-sys-line"></div><div class="tl-sys-content wait">✨ AI 已生成回复草稿，等待确认 · 18分钟前</div><div class="tl-sys-line"></div></div>
+        </div>
+      </div>
+
+      <!-- AI Reply Panel -->
+      <div class="ar-panel">
+        <div class="ar-head">
+          <span style="font-size:15px">✨</span>
+          <span class="ar-label">AI 辅助回复</span>
+          <!-- Intent selector -->
+          <div class="intent-wrap">
+            <div class="intent-tag" id="intent-tag-display" onclick="toggleIntentDropdown()">
+              <span id="intent-tag-text">🟢 正向 · 邀约意向</span>
+              <span class="arrow">▾</span>
+            </div>
+            <div class="intent-dropdown" id="intent-dropdown">
+              <div class="intent-dd-head">AI 意向识别有误？手动调整</div>
+              <div class="intent-opt active" onclick="selectIntent('positive','🟢 正向 · 邀约意向','#16a34a')">
+                <div class="io-dot" style="background:#16a34a"></div>
+                <div><div class="io-main">正向 · 邀约意向</div></div>
+                <div class="io-sub">当前</div>
+              </div>
+              <div class="intent-opt" onclick="selectIntent('neutral','🔵 中性 · 了解阶段','var(--blue)')">
+                <div class="io-dot" style="background:var(--blue)"></div>
+                <div><div class="io-main">中性 · 了解阶段</div></div>
+              </div>
+              <div class="intent-opt" onclick="selectIntent('defer','⏳ 延期 · 预算/时间问题','var(--amber)')">
+                <div class="io-dot" style="background:var(--amber)"></div>
+                <div><div class="io-main">延期 · 预算/时间问题</div></div>
+              </div>
+              <div class="intent-opt" onclick="selectIntent('competitor','🔄 已有竞品方案','var(--orange)')">
+                <div class="io-dot" style="background:var(--orange)"></div>
+                <div><div class="io-main">已有竞品方案</div></div>
+              </div>
+              <div class="intent-opt" onclick="selectIntent('negative','🔴 负向 · 明确拒绝','var(--red)')">
+                <div class="io-dot" style="background:var(--red)"></div>
+                <div><div class="io-main">负向 · 明确拒绝</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="ar-body">
+          <div class="tone-row">
+            <span class="tone-lbl">语气</span>
+            <span class="tone-chip active" onclick="selectTone(this,'professional')">💼 专业信息型</span>
+            <span class="tone-chip" onclick="selectTone(this,'casual')">😊 轻松对话型</span>
+            <span class="tone-chip" onclick="selectTone(this,'consultative')">🎯 顾问提问型</span>
+            <span class="tone-chip" onclick="selectTone(this,'direct')">⚡ 直接行动型</span>
+          </div>
+          <div class="draft-label">AI 生成草稿 · 可直接编辑</div>
+          <textarea class="draft-area" id="draft-b" style="border-color:var(--purple);min-height:130px">Great question, Theresa! Unlike traditional chatbots that follow rigid scripts, our AI learns from your brand voice and adapts to complex scenarios. Key differences:
+
+1. Contextual Understanding – Handles nuanced customer issues, not just FAQs
+2. Seamless Handoff – Knows when human expertise is needed
+3. Multi-channel Intelligence – Maintains context across email, chat, and social
+
+Would you be available for a 20-minute demo next Tuesday or Wednesday? I can show you how it works with enterprise architecture use cases.</textarea>
+
+          <!-- Inline refine -->
+          <div class="refine-row">
+            <span style="font-size:12px;color:var(--tm);flex-shrink:0">✨ 继续调整：</span>
+            <input class="refine-input" id="refine-input" placeholder="例：更简短，加一个制造业案例…">
+            <button class="btn-refine" onclick="doRefine()">生成</button>
+          </div>
+
+          <!-- Asset generator -->
+          <div class="asset-row">
+            <span class="asset-lbl">📎 生成附件发给客户：</span>
+            <button class="asset-btn" id="btn-gen-ppt" onclick="openAssetModal('ppt')">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2" width="13" height="12" rx="1.5"/><path d="M5 6h4.5a1.5 1.5 0 0 1 0 3H5"/></svg>
+              PPT
+            </button>
+            <button class="asset-btn" id="btn-gen-pdf" onclick="openAssetModal('pdf')">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h7l3 3v9H3V2z"/><path d="M10 2v3h3"/><path d="M5.5 9h5M5.5 11.5h3"/></svg>
+              PDF
+            </button>
+          </div>
+
+          <!-- Generated file card -->
+          <div class="asset-preview" id="asset-preview">
+            <div class="asset-preview-head">
+              <div class="asset-file-icon" id="asset-icon">📊</div>
+              <div>
+                <div class="asset-file-name" id="asset-name">DealMax_方案简介.pptx</div>
+                <div class="asset-file-size" id="asset-size">正在生成…</div>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="previewAsset()">预览</button>
+                <button class="btn btn-ghost btn-sm" onclick="closeAsset()">✕</button>
+              </div>
+            </div>
+            <div class="asset-preview-foot">
+              <span style="font-size:12px;color:var(--tm)">文件已就绪，可随回复一并发送</span>
+              <button class="btn btn-purple btn-sm" style="margin-left:auto" onclick="doSendWithAsset()">附件 + 回复一起发送 →</button>
+            </div>
+          </div>
+
+          <div class="draft-btns" style="margin-top:12px">
+            <button class="btn btn-purple btn-sm" style="margin-left:auto;padding:5px 16px;font-size:13px" onclick="doSendReply()">发送回复 →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: ICP detail panel (Needs Action) -->
+    <div class="detail-right" id="na-right-panel">
+      <div class="info-head">
+        <div class="info-head-title">联系人 &amp; ICP 分析</div>
+        <div class="info-tabs">
+          <div class="info-tab active" onclick="switchInfoTab('na','company',this)">公司</div>
+          <div class="info-tab" onclick="switchInfoTab('na','contact',this)">联系人</div>
+          <div class="info-tab" onclick="switchInfoTab('na','opportunity',this)">商机</div>
+        </div>
+      </div>
+      <!-- Company tab -->
+      <div class="info-panel active" id="na-tab-company">
+        <div class="overall-score">
+          <div><div class="score-num">91</div><div class="score-label">ICP 匹配分</div></div>
+          <div style="margin-left:8px"><div class="score-sub">高度匹配</div><div class="score-sub">已进入对话阶段</div></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">公司信息</div>
+          <div class="info-row"><span class="info-k">公司名</span><span class="info-v">TechCorp Singapore</span></div>
+          <div class="info-row"><span class="info-k">行业</span><span class="info-v match-good">Enterprise SaaS / Cloud ✓</span></div>
+          <div class="info-row"><span class="info-k">类型</span><span class="info-v">Public Company</span></div>
+          <div class="info-row"><span class="info-k">规模</span><span class="info-v match-good">500-1,000 人 ✓</span></div>
+          <div class="info-row"><span class="info-k">总部</span><span class="info-v">Singapore</span></div>
+          <div class="info-row"><span class="info-k">部门</span><span class="info-v" style="font-size:12px">Global Architecture &amp; Platform</span></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">ICP 维度得分</div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-row"><span class="score-bar-label">行业</span><div class="score-bar-track"><div class="score-bar-fill" style="width:95%;background:var(--green)"></div></div><span class="score-bar-val" style="color:var(--green)">95</span></div>
+            <div class="score-bar-row"><span class="score-bar-label">地区</span><div class="score-bar-track"><div class="score-bar-fill" style="width:85%;background:var(--green)"></div></div><span class="score-bar-val" style="color:var(--green)">85</span></div>
+            <div class="score-bar-row"><span class="score-bar-label">公司规模</span><div class="score-bar-track"><div class="score-bar-fill" style="width:90%;background:var(--green)"></div></div><span class="score-bar-val" style="color:var(--green)">90</span></div>
+            <div class="score-bar-row"><span class="score-bar-label">业务场景</span><div class="score-bar-track"><div class="score-bar-fill" style="width:95%;background:var(--green)"></div></div><span class="score-bar-val" style="color:var(--green)">95</span></div>
+          </div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">关键词匹配</div>
+          <div class="tag-cloud">
+            <span class="tag green">Enterprise</span><span class="tag green">Cloud-Native</span><span class="tag green">500+ 员工</span><span class="tag blue">架构团队</span><span class="tag blue">Singapore</span>
+          </div>
+        </div>
+      </div>
+      <!-- Contact tab -->
+      <div class="info-panel" id="na-tab-contact">
+        <div class="info-section">
+          <div class="info-sec-title">基本信息</div>
+          <div class="info-row"><span class="info-k">姓名</span><span class="info-v">Theresa Bauer</span></div>
+          <div class="info-row"><span class="info-k">职位</span><span class="info-v match-good">Senior Software Architect ✓</span></div>
+          <div class="info-row"><span class="info-k">影响力</span><span class="info-v">技术决策影响者</span></div>
+          <div class="info-row"><span class="info-k">在职年限</span><span class="info-v">4年</span></div>
+          <div class="info-row"><span class="info-k">LinkedIn</span><span class="info-v" style="color:var(--blue);cursor:pointer">查看主页 ↗</span></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">背景特征</div>
+          <div class="info-row"><span class="info-k">专长</span><span class="info-v" style="font-size:12px">Distributed Systems, Cloud</span></div>
+          <div class="info-row"><span class="info-k">技术倾向</span><span class="info-v match-good">极强</span></div>
+          <div class="info-row"><span class="info-k">开源贡献</span><span class="info-v">活跃</span></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">近期动态</div>
+          <div style="font-size:12.5px;color:var(--ts);line-height:1.6">发表了关于「Cloud-Native架构迁移实践」的长文，获得 580+ 互动。关注了多个 AI DevOps 话题。</div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">个人标签</div>
+          <div class="tag-cloud">
+            <span class="tag green">技术影响者</span><span class="tag blue">Cloud专家</span><span class="tag blue">AI工具关注者</span><span class="tag gray">开源贡献者</span>
+          </div>
+        </div>
+      </div>
+      <!-- Opportunity tab -->
+      <div class="info-panel" id="na-tab-opportunity">
+        <div class="info-section">
+          <div class="info-sec-title">商机阶段</div>
+          <div class="opp-stage">
+            <div class="opp-step done"><div class="opp-step-dot"></div><div class="opp-step-label">触达</div></div>
+            <div class="opp-connector done"></div>
+            <div class="opp-step done"><div class="opp-step-dot"></div><div class="opp-step-label">建立连接</div></div>
+            <div class="opp-connector done"></div>
+            <div class="opp-step current"><div class="opp-step-dot"></div><div class="opp-step-label">初步沟通</div></div>
+            <div class="opp-connector"></div>
+            <div class="opp-step"><div class="opp-step-dot"></div><div class="opp-step-label">Demo</div></div>
+            <div class="opp-connector"></div>
+            <div class="opp-step"><div class="opp-step-dot"></div><div class="opp-step-label">成交</div></div>
+          </div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">价值评估</div>
+          <div class="info-row"><span class="info-k">预估 ARR</span><span class="info-v">$24,000–$36,000</span></div>
+          <div class="info-row"><span class="info-k">成交概率</span><span class="info-v match-good">78%</span></div>
+          <div class="info-row"><span class="info-k">预计周期</span><span class="info-v">20–30 天</span></div>
+          <div class="info-row"><span class="info-k">优先级</span><span class="info-v match-good">🔥 高</span></div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">痛点 &amp; 切入角度</div>
+          <div style="font-size:12.5px;color:var(--ts);line-height:1.7">
+            <div style="margin-bottom:6px">· 架构团队扩张，需要高效工具加速外部合作触达</div>
+            <div style="margin-bottom:6px">· 正在评估 AI 开发流程工具，决策周期短</div>
+            <div>· Theresa 本人对 AI-driven 工作流高度感兴趣</div>
+          </div>
+        </div>
+        <div class="info-section">
+          <div class="info-sec-title">建议行动</div>
+          <div style="font-size:12.5px;color:var(--ts);line-height:1.7">
+            <div style="margin-bottom:6px">✓ 确认约会意向，提供 2 个具体时间段</div>
+            <div style="margin-bottom:6px">📎 附上 Cloud-Native 行业案例 PDF</div>
+            <div>👥 邀请技术负责人共同参与 Demo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MODALS ═══════════ -->
+<!-- Launch mode -->
+<div class="overlay" id="modal-mode">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">启动 Campaign</div><div class="modal-sub" id="modal-mode-sub"></div></div>
+    <div class="modal-body">
+      <div class="mode-options">
+        <div class="mode-option" id="opt-copilot" onclick="selectMode('copilot')"><div class="mode-radio" id="radio-copilot"></div><div class="mode-icon">🤝</div><div><div class="mode-name">Copilot 模式</div><div class="mode-desc">每个发送节点执行前，DealMax 生成草稿并暂停等待你确认或编辑后再发送。</div></div></div>
+        <div class="mode-option" id="opt-auto" onclick="selectMode('auto')"><div class="mode-radio" id="radio-auto"></div><div class="mode-icon">⚡</div><div><div class="mode-name">全自动模式</div><div class="mode-desc">系统自动完成所有发送节点，收到 prospect 回复后暂停并通知你跟进。</div></div></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-mode')">取消</button><button class="btn btn-dark" id="btn-launch-confirm" disabled onclick="doLaunch()">启动</button></div>
+  </div>
+</div>
+<!-- Batch -->
+<div class="overlay" id="modal-batch">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">批量审核通过</div><div class="modal-sub">请确认以下批量操作</div></div>
+    <div class="modal-body">
+      <div class="summary-box"><div class="summary-row"><span class="sk">选中条数</span><span class="sv" id="batch-confirm-count">—</span></div><div class="summary-row"><span class="sk">操作</span><span class="sv">使用 AI 草稿直接发送</span></div></div>
+      <div class="warn-box warn-amber">⚠️ 批量通过将直接使用 AI 草稿发送，不再逐条预览。建议仅在熟悉模板内容后使用。</div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-batch')">取消，逐条审核</button><button class="btn btn-blue" onclick="doBatchConfirm()">确认批量发送</button></div>
+  </div>
+</div>
+<!-- Manual status: Needs Action -->
+<div class="overlay" id="modal-mark-na">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">标记计划跟进</div><div class="modal-sub" id="modal-na-sub">请确认操作</div></div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="summary-box">
+        <div class="summary-row"><span class="sk">操作</span><span class="sv">手动标记，销售介入跟进</span></div>
+        <div class="summary-row"><span class="sk">自动化</span><span class="sv">流程继续运行（不中断）</span></div>
+      </div>
+      <div>
+        <div style="margin-bottom:6px;font-size:13px;font-weight:500;color:var(--tp)">计划跟进日期 <span style="color:var(--red)">*</span></div>
+        <input type="date" class="date-input" id="na-date-input" />
+        <div style="font-size:11.5px;color:var(--tm);margin-top:4px;">将在列表「等待 / 计划」列显示此日期</div>
+      </div>
+      <div>
+        <div style="margin-bottom:6px;font-size:13px;font-weight:500;color:var(--tp)">跟进备注 <span style="color:var(--tm);font-weight:400;font-size:12px;">（将作为列表摘要展示）</span></div>
+        <textarea class="draft-area" id="na-note-input" style="min-height:70px" placeholder="例：对方预算 Q2 释放，届时重点推 ROI 测算方案…"></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-mark-na')">取消</button>
+      <button class="btn btn-dark" onclick="confirmMarkNA()">确认标记</button>
+    </div>
+  </div>
+</div>
+<!-- Manual status: Close -->
+<div class="overlay" id="modal-close">
+  <div class="modal">
+    <div class="modal-head"><div class="modal-title">关闭线索</div><div class="modal-sub" id="modal-close-sub">请确认操作</div></div>
+    <div class="modal-body">
+      <div class="summary-box"><div class="summary-row"><span class="sk">操作</span><span class="sv">将线索状态标记为 Closed</span></div><div class="summary-row"><span class="sk">后续影响</span><span class="sv">自动化流程终止</span></div></div>
+      <div class="warn-box warn-red" style="margin-bottom:12px">⚠️ Closed 为最终态，关闭后无法恢复。</div>
+      <div style="margin-bottom:10px;font-size:13px;font-weight:500;color:var(--tp)">关闭原因（可选）</div>
+      <select class="filter-sel" style="width:100%;padding:8px 12px;font-size:13px">
+        <option>不感兴趣</option><option>已有竞品方案</option><option>预算不足</option><option>联系人离职</option><option>其他</option>
+      </select>
+    </div>
+    <div class="modal-foot"><button class="btn btn-outline" onclick="closeModal('modal-close')">取消</button><button class="btn btn-red" onclick="confirmClose()">确认关闭</button></div>
+  </div>
+</div>
+<!-- Asset config modal -->
+<div class="overlay" id="modal-asset-config">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="mac-title">配置 PPT 内容</div>
+      <div class="modal-sub" id="mac-sub">AI 将结合联系人背景和对话内容个性化生成</div>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px;">主题方向</div>
+        <div class="theme-opts">
+          <div class="theme-opt selected" onclick="selectTheme(this)">产品方案介绍</div>
+          <div class="theme-opt" onclick="selectTheme(this)">ROI &amp; 价值测算</div>
+          <div class="theme-opt" onclick="selectTheme(this)">行业案例分享</div>
+          <div class="theme-opt" onclick="selectTheme(this)">竞品对比分析</div>
+          <div class="theme-opt" onclick="selectTheme(this)">自定义</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px;">包含内容模块</div>
+        <div class="module-grid">
+          <label class="module-opt checked"><input type="checkbox" checked onchange="toggleModule(this)">公司 &amp; 产品介绍</label>
+          <label class="module-opt checked"><input type="checkbox" checked onchange="toggleModule(this)">核心功能演示</label>
+          <label class="module-opt checked"><input type="checkbox" checked onchange="toggleModule(this)">客户成功案例</label>
+          <label class="module-opt"><input type="checkbox" onchange="toggleModule(this)">定价方案</label>
+          <label class="module-opt"><input type="checkbox" onchange="toggleModule(this)">ROI 测算模型</label>
+          <label class="module-opt"><input type="checkbox" onchange="toggleModule(this)">实施 &amp; 支持计划</label>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.04em;flex-shrink:0;" id="mac-pages-label">长度</div>
+        <select class="filter-sel" id="mac-pages" style="font-size:12.5px;padding:5px 10px;flex:1;">
+          <option>不限，AI 自动决定</option>
+          <option>精简版（≤6 页）</option>
+          <option>标准版（8–12 页）</option>
+          <option>完整版（15+ 页）</option>
+        </select>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:600;color:var(--tm);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px;">补充说明（可选）</div>
+        <textarea class="cfg-note" id="asset-note" placeholder="例：重点突出云架构团队的效率提升场景，中英文双语，不超过 8 页…"></textarea>
+      </div>
+      <div style="background:var(--purple-l);border:1px solid #ddd6fe;border-radius:8px;padding:9px 12px;font-size:12px;color:#5b21b6;line-height:1.55;">
+        ✨ AI 将自动读取 <strong id="mac-lead-name">Theresa</strong> 的公司信息、职位背景，以及本次对话的意向和痛点，生成个性化内容。
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" onclick="closeModal('modal-asset-config')">取消</button>
+      <button class="btn btn-purple" onclick="doGenAsset()">开始生成 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Asset preview modal -->
+<div class="overlay" id="modal-asset-preview">
+  <div class="modal wide">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-asset-title">方案简介预览</div>
+      <div class="modal-sub" id="modal-asset-sub">AI 个性化生成 · 可在发送前编辑</div>
+    </div>
+    <div class="modal-body" style="padding:0;overflow:hidden;">
+      <div style="background:#1e293b;padding:24px;min-height:260px;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;">
+        <div style="color:rgba(255,255,255,.35);font-size:11px;letter-spacing:.1em;text-transform:uppercase;">DealMax · AI 销售自动化平台</div>
+        <div style="color:#fff;font-size:21px;font-weight:700;text-align:center;letter-spacing:-.5px;line-height:1.3" id="preview-headline">为 Theresa Bauer 定制的<br>产品方案简介</div>
+        <div style="color:rgba(255,255,255,.45);font-size:12.5px;">TechCorp Singapore · Cloud Architecture Team</div>
+        <div style="display:flex;gap:12px;margin-top:4px;flex-wrap:wrap;justify-content:center;">
+          <div style="background:rgba(255,255,255,.1);padding:8px 16px;border-radius:8px;text-align:center;"><div style="color:#fff;font-size:18px;font-weight:700">3×</div><div style="color:rgba(255,255,255,.55);font-size:11px;margin-top:2px">回复率提升</div></div>
+          <div style="background:rgba(255,255,255,.1);padding:8px 16px;border-radius:8px;text-align:center;"><div style="color:#fff;font-size:18px;font-weight:700">80%</div><div style="color:rgba(255,255,255,.55);font-size:11px;margin-top:2px">外发时间节省</div></div>
+          <div style="background:rgba(255,255,255,.1);padding:8px 16px;border-radius:8px;text-align:center;"><div style="color:#fff;font-size:18px;font-weight:700">20min</div><div style="color:rgba(255,255,255,.55);font-size:11px;margin-top:2px">Demo 时长</div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;padding:10px 14px;background:var(--bg);border-top:1px solid var(--border);overflow-x:auto;">
+        <div style="flex-shrink:0;width:72px;height:46px;background:#1e293b;border-radius:4px;border:2px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(255,255,255,.6);">封面</div>
+        <div style="flex-shrink:0;width:72px;height:46px;background:#f8faff;border:1px solid var(--border);border-radius:4px;padding:6px;display:flex;flex-direction:column;gap:3px;"><div style="height:4px;background:#bfdbfe;border-radius:2px;width:70%"></div><div style="height:3px;background:var(--border);border-radius:2px;width:90%"></div><div style="height:3px;background:var(--border);border-radius:2px;width:60%"></div></div>
+        <div style="flex-shrink:0;width:72px;height:46px;background:#f8faff;border:1px solid var(--border);border-radius:4px;padding:6px;display:flex;flex-direction:column;gap:3px;"><div style="height:4px;background:#ddd6fe;border-radius:2px;width:80%"></div><div style="height:3px;background:var(--border);border-radius:2px;width:90%"></div><div style="height:3px;background:var(--border);border-radius:2px;width:75%"></div></div>
+        <div style="flex-shrink:0;width:72px;height:46px;background:#f8faff;border:1px solid var(--border);border-radius:4px;padding:6px;display:flex;flex-direction:column;gap:3px;"><div style="height:4px;background:#bbf7d0;border-radius:2px;width:65%"></div><div style="height:14px;background:var(--bg);border:1px solid var(--border);border-radius:2px;margin-top:2px;"></div></div>
+        <div style="flex-shrink:0;width:72px;height:46px;background:#f8faff;border:1px solid var(--border);border-radius:4px;padding:6px;display:flex;flex-direction:column;gap:3px;"><div style="height:4px;background:#fed7aa;border-radius:2px;width:75%"></div><div style="height:3px;background:var(--border);border-radius:2px;width:90%"></div><div style="height:3px;background:var(--border);border-radius:2px;width:50%"></div></div>
+        <div style="flex-shrink:0;width:72px;height:46px;background:#f0f9ff;border:1px solid #bae6fd;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--blue-d);">结语 / CTA</div>
+      </div>
+    </div>
+    <div class="modal-foot" style="justify-content:space-between;">
+      <span style="font-size:12px;color:var(--tm)" id="preview-file-info">1.8 MB · 6 slides</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline" onclick="closeModal('modal-asset-preview')">关闭</button>
+        <button class="btn btn-purple" onclick="closeModal('modal-asset-preview');doSendWithAsset()">附件 + 回复一起发送 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ──────────────────────────────────────────────────────
+var naLeads = [
+  {av:'T', name:'Theresa Bauer', sub:'Senior Software Architect · TechCorp Singapore', intent:'🟢 正向 · 邀约意向', intentKey:'positive'},
+  {av:'K', name:'Kevin Liu', sub:'VP Sales @ Stripe', intent:'🔵 中性 · 延期意向', intentKey:'defer'},
+  {av:'M', name:'Maya Patel', sub:'Head of Revenue @ Notion', intent:'🔴 负向 · 已有方案', intentKey:'negative'}
+];
+var cpLeads = [
+  {av:'D', name:'Derek Conlin', sub:'COO + Co-Founder, ReFiBuy.ai · San Francisco, CA', node:'好友请求'},
+  {av:'S', name:'Sarah Chen', sub:'VP of Sales @ Stripe · New York, NY', node:'第1轮跟进'},
+  {av:'M', name:'Michael Torres', sub:'Sales Director, APAC @ Salesforce · Singapore', node:'第2轮跟进'},
+  {av:'A', name:'Anna Kovacs', sub:'Head of BD @ HubSpot · London, UK', node:'好友请求'},
+  {av:'R', name:'Ryan Park', sub:'SDR Team Lead @ Outreach.io · San Francisco, CA', node:'第1轮跟进'},
+  {av:'J', name:'Jennifer Wu', sub:'VP Sales Ops @ Zendesk · Austin, TX', node:'第3轮跟进'},
+  {av:'T', name:'Thomas Müller', sub:'Business Development @ SAP · Munich, DE', node:'好友请求'},
+  {av:'L', name:'Laura Hoffman', sub:'Sales Manager @ Gartner · Chicago, IL', node:'第2轮跟进'}
+];
+var currentNA = 0;
+var currentCP = 0;
+var currentScene = '';
+var pendingStatusAction = '';
+var pendingStatusScene = '';
+var selectedMode = null;
+var launchCampaign = null;
+var reviewCount = 8;
+var naCount = 3;
+var toastTimer = null;
+var currentAssetType = '';
+
+var toneTexts = {
+  professional:"Great question, Theresa! Unlike traditional chatbots that follow rigid scripts, our AI learns from your brand voice and adapts to complex scenarios. Key differences:\n\n1. Contextual Understanding – Handles nuanced customer issues, not just FAQs\n2. Seamless Handoff – Knows when human expertise is needed\n3. Multi-channel Intelligence – Maintains context across email, chat, and social\n\nWould you be available for a 20-minute demo next Tuesday or Wednesday? I can show you how it works with enterprise architecture use cases.",
+  casual:"That's awesome to hear, Theresa! Sounds like we're on the same page.\n\nWe've helped a few teams in similar situations — happy to show you a quick demo and share what's worked. Does sometime this week work for a casual 20-min chat?",
+  consultative:"Really glad this resonates, Theresa. Before jumping to a demo, I'd love to understand your current setup a bit better — what does your team's outreach workflow look like today, and where are the biggest bottlenecks?\n\nThat way I can make sure the conversation is actually useful for you.",
+  direct:"Great — let's get something on the calendar. I have availability this Tuesday at 2pm or Wednesday at 10am SGT. Which works better?\n\nI'll send over a quick overview deck in the meantime so you can loop in any relevant stakeholders."
+};
+var intentDraftMap = {
+  positive:"Great question, Theresa! Unlike traditional chatbots that follow rigid scripts, our AI learns from your brand voice and adapts to complex scenarios. Key differences:\n\n1. Contextual Understanding – Handles nuanced customer issues, not just FAQs\n2. Seamless Handoff – Knows when human expertise is needed\n3. Multi-channel Intelligence – Maintains context across email, chat, and social\n\nWould you be available for a 20-minute demo next Tuesday or Wednesday?",
+  neutral:"Thanks for your interest, Theresa! Happy to give you a quick overview of how DealMax works and share some relevant case studies from teams in the cloud infrastructure space.\n\nNo pressure — I can send over a one-pager first if you'd prefer to review before scheduling anything?",
+  defer:"Totally understand, Theresa — timing matters. I'll keep things brief: when Q1 planning kicks in, DealMax can help your team scale LinkedIn outreach without adding headcount.\n\nI'll drop you a message then — or if it's easier, I can send over a short ROI overview now for your reference?",
+  competitor:"Appreciate the transparency, Theresa. Happy to share how teams that already use similar tools have found DealMax to complement rather than replace their existing stack — especially for the personalization layer on LinkedIn.\n\nWould a quick comparison one-pager be useful?",
+  negative:"Thanks for letting me know, Theresa — I appreciate you taking the time to reply. I'll keep this brief and won't take up more of your time.\n\nIf circumstances change down the road, feel free to reach out. Wishing you all the best with your current setup!"
+};
+
+// ── Navigation ────────────────────────────────────────────────
+function goCampaigns(){setScreen('campaigns');setNav('nav-campaigns');}
+function updateNavBadge(){
+  var total=naCount+reviewCount;
+  var el=document.getElementById('nav-total-badge');
+  if(el){el.textContent=total;el.style.display=total>0?'inline-flex':'none';}
+}
+function goLeads(){setScreen('leads');setNav('nav-leads');}
+function setScreen(id){var a=document.querySelectorAll('.screen');for(var i=0;i<a.length;i++)a[i].classList.remove('active');document.getElementById('screen-'+id).classList.add('active');}
+function setNav(id){var a=document.querySelectorAll('.nav-item');for(var i=0;i<a.length;i++)a[i].classList.remove('active');document.getElementById(id).classList.add('active');}
+
+function toggleNATypeFilter(){
+  document.getElementById('na-type-dropdown').classList.toggle('open');
+}
+function setNATypeFilter(type,el){
+  document.getElementById('na-type-dropdown').classList.remove('open');
+  var btn=document.getElementById('na-type-filter-btn');
+  var labels={'all':'类型：全部','replied':'💬 客户已回复','planned':'📅 计划跟进'};
+  btn.textContent=(labels[type]||'类型：全部')+' ▾';
+  var items=document.querySelectorAll('.type-filter-item');
+  for(var i=0;i<items.length;i++)items[i].classList.remove('active');
+  el.classList.add('active');
+  var rows=document.querySelectorAll('.na-row');
+  for(var i=0;i<rows.length;i++){
+    if(type==='all'||rows[i].dataset.type===type){rows[i].style.display='flex';}
+    else{rows[i].style.display='none';}
+  }
+}
+// close type dropdown on outside click
+document.addEventListener('click',function(e){
+  var dd=document.getElementById('na-type-dropdown');
+  if(dd&&dd.classList.contains('open')&&!e.target.closest('.type-filter-wrap'))dd.classList.remove('open');
+});
+function switchTab(tabId,el){
+  var tabs=['needs-action','pending-review','all','pending','connected','replied','closed'];
+  // show/hide shared filter bar
+  var sfb=document.getElementById('shared-filter-bar');
+  if(sfb)sfb.style.display=(tabId==='needs-action'?'none':'block');
+  for(var i=0;i<tabs.length;i++){var t=document.getElementById('tab-'+tabs[i]);if(t)t.style.display='none';}
+  var target=document.getElementById('tab-'+tabId);
+  if(target)target.style.display=(tabId==='pending-review')?'flex':'block';
+  var te=document.querySelectorAll('#leads-tabs .tab');
+  for(var j=0;j<te.length;j++)te[j].classList.remove('active');
+  if(el){el.classList.add('active');}else{var f=document.querySelector('#leads-tabs .tab[data-tab="'+tabId+'"]');if(f)f.classList.add('active');}
+  goLeads();
+}
+
+// ── Detail: open / navigate ───────────────────────────────────
+function openNADetail(idx){
+  currentNA=idx; currentScene='na';
+  renderNA(); setScreen('na'); setNav('nav-leads');
+}
+function openCopilotDetail(idx){
+  currentCP=idx; currentScene='cp';
+  renderCP(); setScreen('detail'); setNav('nav-leads');
+}
+function renderNA(){
+  var d=naLeads[currentNA];
+  document.getElementById('na-bc-name').textContent=d.name;
+  document.getElementById('na-av').textContent=d.av;
+  document.getElementById('na-name').textContent=d.name;
+  document.getElementById('na-subtitle').textContent=d.sub;
+  document.getElementById('intent-tag-text').textContent=d.intent;
+  document.getElementById('na-counter').textContent=(currentNA+1)+' / '+naLeads.length;
+  document.getElementById('na-prev').classList.toggle('disabled',currentNA===0);
+  document.getElementById('na-next').classList.toggle('disabled',currentNA===naLeads.length-1);
+  // reset draft
+  document.getElementById('draft-b').value=intentDraftMap[d.intentKey]||intentDraftMap.positive;
+  document.getElementById('draft-b').style.opacity='1';
+  // hide asset preview
+  closeAsset();
+  // reset intent dropdown
+  var opts=document.querySelectorAll('.intent-opt');
+  for(var i=0;i<opts.length;i++)opts[i].classList.remove('active');
+  // reset tone
+  var chips=document.querySelectorAll('.tone-chip');
+  for(var i=0;i<chips.length;i++)chips[i].classList.remove('active');
+  chips[0].classList.add('active');
+}
+function renderCP(){
+  var d=cpLeads[currentCP];
+  document.getElementById('cp-bc-name').textContent=d.name;
+  document.getElementById('cp-av').textContent=d.av;
+  document.getElementById('cp-name').textContent=d.name;
+  document.getElementById('cp-subtitle').textContent=d.sub;
+  document.getElementById('cp-node-label').textContent=d.node;
+  document.getElementById('cp-counter').textContent=(currentCP+1)+' / '+cpLeads.length;
+  document.getElementById('cp-prev').classList.toggle('disabled',currentCP===0);
+  document.getElementById('cp-next').classList.toggle('disabled',currentCP===cpLeads.length-1);
+  document.getElementById('draft-a').value='Hi '+d.name.split(' ')[0]+', I came across your profile — your work in this space aligns closely with what we\'re building at DealMax.\n\nWe help B2B sales teams automate LinkedIn outreach without the manual grind — founders and leaders at your stage often find it useful for scaling pipeline.\n\nWould love to connect!';
+}
+function navNA(dir){currentNA=Math.max(0,Math.min(naLeads.length-1,currentNA+dir));renderNA();}
+function navCopilot(dir){currentCP=Math.max(0,Math.min(cpLeads.length-1,currentCP+dir));renderCP();}
+
+// ── ICP tabs ──────────────────────────────────────────────────
+function switchInfoTab(scene,tab,el){
+  var prefix=scene+'-tab-';
+  var tabs=['company','contact','opportunity'];
+  for(var i=0;i<tabs.length;i++){var p=document.getElementById(prefix+tabs[i]);if(p)p.classList.remove('active');}
+  var target=document.getElementById(prefix+tab);
+  if(target)target.classList.add('active');
+  var container=document.getElementById(scene+'-right-panel');
+  var tabEls=container.querySelectorAll('.info-tab');
+  for(var j=0;j<tabEls.length;j++)tabEls[j].classList.remove('active');
+  if(el)el.classList.add('active');
+}
+
+// ── Intent selector ───────────────────────────────────────────
+function toggleIntentDropdown(){
+  var d=document.getElementById('intent-dropdown');
+  d.classList.toggle('open');
+}
+function selectIntent(key,label,color){
+  document.getElementById('intent-tag-text').textContent=label;
+  document.getElementById('intent-dropdown').classList.remove('open');
+  var opts=document.querySelectorAll('.intent-opt');
+  for(var i=0;i<opts.length;i++)opts[i].classList.remove('active');
+  event.currentTarget.classList.add('active');
+  // regenerate draft
+  var ta=document.getElementById('draft-b');
+  ta.style.opacity='.4';
+  setTimeout(function(){
+    ta.value=intentDraftMap[key]||intentDraftMap.positive;
+    ta.style.opacity='1';
+    showToast('草稿已按新意向重新生成');
+  },500);
+  // update lead data
+  naLeads[currentNA].intent=label;
+  naLeads[currentNA].intentKey=key;
+}
+
+// ── Status actions ────────────────────────────────────────────
+function toggleMenu(id){
+  var m=document.getElementById(id);
+  var isOpen=m.classList.contains('open');
+  // close all
+  var all=document.querySelectorAll('.status-menu');
+  for(var i=0;i<all.length;i++)all[i].classList.remove('open');
+  if(!isOpen)m.classList.add('open');
+}
+function doManualStatus(action,scene){
+  pendingStatusAction=action;
+  pendingStatusScene=scene;
+  var name=scene==='na'?naLeads[currentNA].name:cpLeads[currentCP].name;
+  // close any open menu
+  var all=document.querySelectorAll('.status-menu');
+  for(var i=0;i<all.length;i++)all[i].classList.remove('open');
+  if(action==='needs-action'){
+    document.getElementById('modal-na-sub').textContent=name;
+    openModal('modal-mark-na');
+  }else{
+    document.getElementById('modal-close-sub').textContent=name;
+    openModal('modal-close');
+  }
+}
+function confirmMarkNA(){
+  var note=document.getElementById('na-note-input').value.trim();
+  var dateVal=document.getElementById('na-date-input').value;
+  if(!dateVal){
+    document.getElementById('na-date-input').style.borderColor='var(--red)';
+    document.getElementById('na-date-input').focus();
+    showToast('请选择计划跟进日期');
+    return;
+  }
+  document.getElementById('na-date-input').style.borderColor='';
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+'-'+(now.getDate()<10?'0':'')+now.getDate()+' '+(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  closeModal('modal-mark-na');
+  naCount++;
+  document.getElementById('badge-na').textContent=naCount;
+  updateNavBadge();
+  var scene=pendingStatusScene;
+  // switch menu to marked state: hide 标记跟进, show 编辑跟进计划 + 取消跟进标记
+  var pfx=(scene==='na'?'na':'cp');
+  var markEl=document.getElementById(pfx+'-mark-item');
+  var editEl=document.getElementById(pfx+'-edit-na-item');
+  var cancelEl=document.getElementById(pfx+'-cancel-na-item');
+  if(markEl)markEl.style.display='none';
+  if(editEl)editEl.style.display='flex';
+  if(cancelEl)cancelEl.style.display='flex';
+  // Timeline entry
+  var tlSel='#screen-'+(scene==='na'?'na':'detail')+' .timeline';
+  var tl=document.querySelector(tlSel);
+  if(tl){
+    var item=document.createElement('div');
+    item.className='tl-item tl-sys';
+    item.innerHTML='<div class="tl-sys-row"><div class="tl-sys-line"></div>'
+      +'<div class="tl-sys-content manual">📅 已标记计划跟进 · '+dateVal+(note?' · '+note:'')+'<br><span style="font-size:10px;opacity:.7">'+timeStr+'</span></div>'
+      +'<div class="tl-sys-line"></div></div>';
+    tl.appendChild(item);
+    var dl=document.querySelector('#screen-'+(scene==='na'?'na':'detail')+' .detail-left');
+    if(dl)setTimeout(function(){dl.scrollTop=dl.scrollHeight;},50);
+  }
+  // Reset inputs
+  document.getElementById('na-note-input').value='';
+  document.getElementById('na-date-input').value='';
+  showToast('已标记计划跟进 · '+dateVal+' · 流程继续运行');
+}
+function cancelMarkNA(){
+  var allMenus=document.querySelectorAll('.status-menu');
+  for(var i=0;i<allMenus.length;i++)allMenus[i].classList.remove('open');
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+'-'+(now.getDate()<10?'0':'')+now.getDate()+' '+(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  // restore menu to default state
+  var prefixes=['na','cp'];
+  for(var i=0;i<prefixes.length;i++){
+    var p=prefixes[i];
+    var markEl=document.getElementById(p+'-mark-item');
+    var editEl=document.getElementById(p+'-edit-na-item');
+    var cancelEl=document.getElementById(p+'-cancel-na-item');
+    if(markEl)markEl.style.display='flex';
+    if(editEl)editEl.style.display='none';
+    if(cancelEl)cancelEl.style.display='none';
+  }
+  naCount=Math.max(0,naCount-1);
+  document.getElementById('badge-na').textContent=naCount;
+  updateNavBadge();
+  // Timeline undo entry – add to whichever screen is active
+  var activeScreen=document.querySelector('.screen.active');
+  var tl=activeScreen?activeScreen.querySelector('.timeline'):null;
+  if(tl){
+    var item=document.createElement('div');
+    item.className='tl-item tl-sys';
+    item.innerHTML='<div class="tl-sys-row"><div class="tl-sys-line"></div>'
+      +'<div class="tl-sys-content undo">↩ 已取消跟进标记 · <span style="font-size:10px;opacity:.7">'+timeStr+'</span></div>'
+      +'<div class="tl-sys-line"></div></div>';
+    tl.appendChild(item);
+    var dl=activeScreen.querySelector('.detail-left');
+    if(dl)setTimeout(function(){dl.scrollTop=dl.scrollHeight;},50);
+  }
+  showToast('跟进标记已取消');
+}
+function confirmClose(){
+  closeModal('modal-close');
+  var scene=pendingStatusScene;
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+'-'+(now.getDate()<10?'0':'')+now.getDate()+' '+(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  var pfx=(scene==='na'?'na':'cp');
+  if(scene==='na'){
+    naCount=Math.max(0,naCount-1);
+    document.getElementById('badge-na').textContent=naCount;
+  updateNavBadge();
+    var banner=document.getElementById('na-closed-banner');
+    if(banner)banner.classList.add('visible');
+  }else{
+    reviewCount=Math.max(0,reviewCount-1);
+    document.getElementById('badge-pr').textContent=reviewCount;
+  updateNavBadge();
+    var banner=document.getElementById('cp-closed-banner');
+    if(banner)banner.classList.add('visible');
+  }
+  // switch menu: hide 标记跟进/编辑/取消, hide 关闭线索, show 恢复线索
+  var closeItem=document.getElementById(pfx+'-close-item');
+  var restoreItem=document.getElementById(pfx+'-restore-item');
+  var markItem=document.getElementById(pfx+'-mark-item');
+  var editItem=document.getElementById(pfx+'-edit-na-item');
+  var cancelItem=document.getElementById(pfx+'-cancel-na-item');
+  if(markItem)markItem.style.display='none';
+  if(editItem)editItem.style.display='none';
+  if(cancelItem)cancelItem.style.display='none';
+  if(closeItem)closeItem.style.display='none';
+  if(restoreItem)restoreItem.style.display='flex';
+  // Add closed timeline entry
+  var activeScreen=document.querySelector('.screen.active');
+  var tl=activeScreen?activeScreen.querySelector('.timeline'):null;
+  if(tl){
+    var item=document.createElement('div');
+    item.className='tl-item tl-sys';
+    item.innerHTML='<div class="tl-sys-row"><div class="tl-sys-line"></div>'
+      +'<div class="tl-sys-content" style="background:#f8f8f8;border-color:var(--border);color:var(--ts)">🚫 线索已关闭 · 自动化流程已终止 · <span style="font-size:10px;opacity:.7">'+timeStr+'</span></div>'
+      +'<div class="tl-sys-line"></div></div>';
+    tl.appendChild(item);
+    var dl=activeScreen.querySelector('.detail-left');
+    if(dl)setTimeout(function(){dl.scrollTop=dl.scrollHeight;},50);
+  }
+  showToast('线索已关闭 · 自动化流程已终止');
+}
+
+function undoClose(scene){
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+'-'+(now.getDate()<10?'0':'')+now.getDate()+' '+(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  // hide banner
+  var banner=document.getElementById(scene+'-closed-banner');
+  if(banner)banner.classList.remove('visible');
+  // restore counts
+  if(scene==='na'){
+    naCount++;
+    document.getElementById('badge-na').textContent=naCount;
+  updateNavBadge();
+  }else{
+    reviewCount++;
+    document.getElementById('badge-pr').textContent=reviewCount;
+  updateNavBadge();
+  }
+  // restore menu to default state
+  var pfx=scene;
+  var closeItem=document.getElementById(pfx+'-close-item');
+  var restoreItem=document.getElementById(pfx+'-restore-item');
+  var markItem=document.getElementById(pfx+'-mark-item');
+  if(markItem)markItem.style.display='flex';
+  if(closeItem)closeItem.style.display='flex';
+  if(restoreItem)restoreItem.style.display='none';
+  // close menu
+  var allMenus=document.querySelectorAll('.status-menu');
+  for(var i=0;i<allMenus.length;i++)allMenus[i].classList.remove('open');
+  // Timeline entry
+  var activeScreen=document.querySelector('.screen.active');
+  var tl=activeScreen?activeScreen.querySelector('.timeline'):null;
+  if(tl){
+    var item=document.createElement('div');
+    item.className='tl-item tl-sys';
+    item.innerHTML='<div class="tl-sys-row"><div class="tl-sys-line"></div>'
+      +'<div class="tl-sys-content undo">↩ 已恢复线索 · 流程从原节点继续推进 · <span style="font-size:10px;opacity:.7">'+timeStr+'</span></div>'
+      +'<div class="tl-sys-line"></div></div>';
+    tl.appendChild(item);
+    var dl=activeScreen.querySelector('.detail-left');
+    if(dl)setTimeout(function(){dl.scrollTop=dl.scrollHeight;},50);
+  }
+  showToast('已恢复线索 · 流程从原节点继续推进');
+}
+
+// ── Tone chips ────────────────────────────────────────────────
+function selectTone(el,tone){
+  var chips=document.querySelectorAll('.tone-chip');
+  for(var i=0;i<chips.length;i++)chips[i].classList.remove('active');
+  el.classList.add('active');
+  var ta=document.getElementById('draft-b');
+  ta.style.opacity='.4';
+  setTimeout(function(){ta.value=toneTexts[tone]||toneTexts.professional;ta.style.opacity='1';showToast('草稿已切换为「'+el.textContent.trim()+'」');},500);
+}
+
+// ── Inline refine ─────────────────────────────────────────────
+function doRefine(){
+  var inp=document.getElementById('refine-input');
+  if(!inp.value.trim()){showToast('请输入调整要求');return;}
+  var ta=document.getElementById('draft-b');
+  ta.style.opacity='.4';
+  inp.value='';
+  setTimeout(function(){
+    ta.value="Hi Theresa, glad this resonates!\n\nQuick example — a cloud infrastructure vendor we worked with cut outreach prep time from 3 hours/day to 20 minutes, while reply rates went from 2% to 7%.\n\nWould Tuesday 2pm or Wednesday 10am SGT work for a 20-min demo?";
+    ta.style.opacity='1';
+    showToast('草稿已按要求调整');
+  },800);
+}
+
+// ── Asset generator ───────────────────────────────────────────
+function openAssetModal(type){
+  currentAssetType=type;
+  var isPpt=type==='ppt';
+  document.getElementById('mac-title').textContent='配置 '+(isPpt?'PPT':'PDF')+' 内容';
+  document.getElementById('mac-sub').textContent='AI 将结合联系人背景和对话内容个性化生成 '+(isPpt?'幻灯片':'报告');
+  document.getElementById('mac-pages-label').textContent=isPpt?'Slides 数量':'页数';
+  var lead=naLeads[currentNA];
+  document.getElementById('mac-lead-name').textContent=lead.name.split(' ')[0];
+  // reset theme selection
+  var themes=document.querySelectorAll('.theme-opt');
+  for(var i=0;i<themes.length;i++)themes[i].classList.remove('selected');
+  themes[0].classList.add('selected');
+  // reset modules to defaults
+  var mods=document.querySelectorAll('.module-opt input');
+  var modWraps=document.querySelectorAll('.module-opt');
+  for(var i=0;i<mods.length;i++){
+    mods[i].checked=(i<3);
+    modWraps[i].classList.toggle('checked',i<3);
+  }
+  document.getElementById('asset-note').value='';
+  document.getElementById('mac-pages').selectedIndex=0;
+  closeAsset();
+  openModal('modal-asset-config');
+}
+function selectTheme(el){
+  var opts=document.querySelectorAll('.theme-opt');
+  for(var i=0;i<opts.length;i++)opts[i].classList.remove('selected');
+  el.classList.add('selected');
+}
+function toggleModule(cb){
+  cb.closest('.module-opt').classList.toggle('checked',cb.checked);
+}
+function doGenAsset(){
+  var checked=document.querySelectorAll('#modal-asset-config .module-opt input:checked').length;
+  if(checked===0){showToast('请至少选择一个内容模块');return;}
+  closeModal('modal-asset-config');
+  var lead=naLeads[currentNA];
+  var ext=currentAssetType==='ppt'?'pptx':'pdf';
+  var theme=document.querySelector('#modal-asset-config .theme-opt.selected');
+  var themeText=theme?theme.textContent.trim():'方案介绍';
+  document.getElementById('asset-name').textContent='DealMax_'+themeText+'_'+lead.name.split(' ')[0]+'.'+ext;
+  document.getElementById('asset-size').textContent='生成中…';
+  document.getElementById('asset-icon').textContent=currentAssetType==='ppt'?'📊':'📄';
+  document.getElementById('asset-icon').className='asset-file-icon '+(currentAssetType==='ppt'?'ppt':'pdf');
+  document.getElementById('asset-preview').classList.add('show');
+  // update btn active state
+  document.getElementById('btn-gen-ppt').classList.toggle('active',currentAssetType==='ppt');
+  document.getElementById('btn-gen-pdf').classList.toggle('active',currentAssetType==='pdf');
+  var dots=0;
+  var ticker=setInterval(function(){
+    dots=(dots+1)%4;
+    document.getElementById('asset-size').textContent='生成中'+'.'.repeat(dots+1);
+  },400);
+  setTimeout(function(){
+    clearInterval(ticker);
+    var sizeStr=currentAssetType==='ppt'?'1.8 MB · 12 slides':'0.9 MB · 6 pages';
+    document.getElementById('asset-size').textContent=sizeStr+' · 个性化生成完成';
+    document.getElementById('preview-file-info').textContent=sizeStr;
+    document.getElementById('preview-headline').textContent='为 '+lead.name.split(' ')[0]+' 定制的'+themeText;
+    document.getElementById('btn-gen-ppt').classList.remove('active');
+    document.getElementById('btn-gen-pdf').classList.remove('active');
+    showToast((currentAssetType==='ppt'?'PPT':'PDF')+' 已生成 · 可预览或附件发送');
+  },2000);
+}
+function closeAsset(){
+  document.getElementById('asset-preview').classList.remove('show');
+  document.getElementById('btn-gen-ppt').classList.remove('active');
+  document.getElementById('btn-gen-pdf').classList.remove('active');
+}
+function previewAsset(){
+  document.getElementById('modal-asset-title').textContent=currentAssetType==='ppt'?'PPT 预览':'PDF 预览';
+  openModal('modal-asset-preview');
+}
+function doSendWithAsset(){
+  showToast('回复 + 附件已发送 · 线索状态已更新');
+  setTimeout(function(){goLeads();switchTab('needs-action');},800);
+}
+function doSendReply(){
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+'-'+(now.getDate()<10?'0':'')+now.getDate()+' '+(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  var draftArea=document.getElementById('draft-b');
+  var draftText=draftArea?draftArea.value:'';
+  var preview=draftText.length>80?draftText.substring(0,80)+'…':draftText;
+  var tl=document.querySelector('#screen-na .timeline');
+  if(tl){
+    var item=document.createElement('div');
+    item.className='tl-item tl-right';
+    item.innerHTML='<div class="tl-chat-row">'
+      +'<div class="tl-chat-av sales">我</div>'
+      +'<div><div class="tl-bubble out">'+preview+'</div>'
+      +'<div class="tl-meta">'+timeStr+' · 销售发送</div>'
+      +'</div></div>';
+    tl.appendChild(item);
+    var dl=document.querySelector('#screen-na .detail-left');
+    if(dl)setTimeout(function(){dl.scrollTop=dl.scrollHeight;},50);
+  }
+  showToast('回复已发送 · 线索状态已更新');
+  setTimeout(function(){goLeads();switchTab('needs-action');},900);
+}
+
+// ── Copilot actions ───────────────────────────────────────────
+function regenA(){
+  var ta=document.getElementById('draft-a');
+  ta.value='重新生成中…';ta.disabled=true;
+  setTimeout(function(){
+    var d=cpLeads[currentCP];
+    ta.value='Hi '+d.name.split(' ')[0]+', I was impressed by your background and thought our work at DealMax might be relevant.\n\nWe help B2B sales teams at growing companies automate their LinkedIn outreach — cutting hours of manual work to minutes while keeping messages feeling personal.\n\nWould love to connect!';
+    ta.disabled=false;showToast('草稿已重新生成');
+  },1000);
+}
+function doApproveA(){
+  var now=new Date();
+  var timeStr=now.getFullYear()+'-'+(now.getMonth()+1<10?'0':'')+(now.getMonth()+1)+'-'+(now.getDate()<10?'0':'')+now.getDate()+' '+(now.getHours()<10?'0':'')+now.getHours()+':'+(now.getMinutes()<10?'0':'')+now.getMinutes();
+  reviewCount=Math.max(0,reviewCount-1);
+  document.getElementById('badge-pr').textContent=reviewCount;
+  updateNavBadge();
+  // 1. Show sent state in panel
+  var draftArea=document.getElementById('draft-a');
+  var draftText=draftArea?draftArea.value:'';
+  var preview=draftText.length>80?draftText.substring(0,80)+'…':draftText;
+  // flip panel to sent state
+  var panel=document.querySelector('.cp-panel');
+  if(panel)panel.classList.add('sent');
+  var nodeLabel=document.getElementById('cp-node-label');
+  if(nodeLabel)nodeLabel.textContent+=' · 已发送';
+  var btns=document.getElementById('cp-draft-btns');
+  if(btns)btns.style.display='none';
+  if(draftArea){draftArea.disabled=true;draftArea.style.opacity='.5';}
+  var sentDiv=document.getElementById('cp-sent-state');
+  var sentPreview=document.getElementById('cp-sent-preview');
+  var sentTime=document.getElementById('cp-sent-time');
+  if(sentDiv)sentDiv.style.display='block';
+  if(sentPreview)sentPreview.textContent=preview;
+  if(sentTime)sentTime.textContent=timeStr+' · 正在跳转下一条…';
+  // 2. Timeline entry
+  var tl=document.querySelector('#screen-detail .timeline');
+  if(tl){
+    var item=document.createElement('div');
+    item.className='tl-item tl-right';
+    item.innerHTML='<div class="tl-chat-row">'
+      +'<div class="tl-chat-av agent">AI</div>'
+      +'<div><div class="tl-bubble out sent-green">'+preview+'</div>'
+      +'<div class="tl-meta">'+timeStr+' · Agent 发送（Copilot 审核通过）</div>'
+      +'</div></div>';
+    tl.appendChild(item);
+  }
+  showToast('已发送 · 等待对方接受');
+  // 3. Auto-advance after 1.5s
+  setTimeout(function(){
+    // reset panel state for next lead
+    if(panel)panel.classList.remove('sent');
+    if(btns)btns.style.display='flex';
+    if(draftArea){draftArea.disabled=false;draftArea.style.opacity='1';}
+    if(sentDiv)sentDiv.style.display='none';
+    if(nodeLabel)nodeLabel.textContent=cpLeads[currentCP]?cpLeads[currentCP].node:'';
+    if(currentCP<cpLeads.length-1){navCopilot(1);}
+    else{goLeads();switchTab('pending-review');}
+  },1500);
+}
+
+// ── Batch ─────────────────────────────────────────────────────
+function onMasterCheck(cb){var c=document.querySelectorAll('.rc');for(var i=0;i<c.length;i++)c[i].checked=cb.checked;onReviewCheck();}
+function onReviewCheck(){var n=document.querySelectorAll('.rc:checked').length;var bar=document.getElementById('batch-bar');if(n>0){bar.classList.add('visible');document.getElementById('batch-info-text').textContent='已选 '+n+' 条';}else{bar.classList.remove('visible');}}
+function openBatchConfirm(){var n=document.querySelectorAll('.rc:checked').length;document.getElementById('batch-confirm-count').textContent=n+' 条';openModal('modal-batch');}
+function doBatchConfirm(){
+  var n=document.querySelectorAll('.rc:checked').length;
+  var rows=document.querySelectorAll('.rc:checked');
+  for(var i=0;i<rows.length;i++)rows[i].closest('tr').remove();
+  reviewCount=document.querySelectorAll('.rc').length;
+  document.getElementById('badge-pr').textContent=reviewCount;
+  updateNavBadge();
+  document.getElementById('batch-bar').classList.remove('visible');
+  document.getElementById('master-cb').checked=false;
+  closeModal('modal-batch');showToast('已批量发送 '+n+' 条消息');
+}
+
+// ── Mode modal ────────────────────────────────────────────────
+function openModeModal(name,mode){
+  launchCampaign=name;selectedMode=null;
+  document.getElementById('modal-mode-sub').textContent=name;
+  document.getElementById('opt-copilot').classList.remove('selected');
+  document.getElementById('opt-auto').classList.remove('selected');
+  document.getElementById('btn-launch-confirm').disabled=true;
+  if(mode)selectMode(mode);
+  openModal('modal-mode');
+}
+function selectMode(mode){
+  selectedMode=mode;
+  document.getElementById('opt-copilot').classList.toggle('selected',mode==='copilot');
+  document.getElementById('opt-auto').classList.toggle('selected',mode==='auto');
+  document.getElementById('btn-launch-confirm').disabled=false;
+}
+function doLaunch(){closeModal('modal-mode');showToast('「'+launchCampaign+'」已启动 · '+(selectedMode==='copilot'?'Copilot 模式':'全自动模式'));}
+
+// ── Modals ────────────────────────────────────────────────────
+function openModal(id){
+  if(id==='modal-mark-na'){
+    // default date to 7 days from now
+    var d=new Date();d.setDate(d.getDate()+7);
+    var ds=d.getFullYear()+'-'+(d.getMonth()+1<10?'0':'')+(d.getMonth()+1)+'-'+(d.getDate()<10?'0':'')+d.getDate();
+    var di=document.getElementById('na-date-input');
+    if(di&&!di.value)di.value=ds;
+  }document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+var overlays=document.querySelectorAll('.overlay');
+for(var i=0;i<overlays.length;i++){
+  overlays[i].addEventListener('click',function(e){if(e.target===this)this.classList.remove('open');});
+}
+// close menus on outside click
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.status-menu-wrap')&&!e.target.closest('.intent-wrap')){
+    var menus=document.querySelectorAll('.status-menu,.intent-dropdown');
+    for(var i=0;i<menus.length;i++)menus[i].classList.remove('open');
+  }
+});
+
+// ── Toast ─────────────────────────────────────────────────────
+function showToast(msg){
+  var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},2800);
+}
+
+// ── Init ──────────────────────────────────────────────────────
+(function(){
+  var tabs=['pending-review','all','pending','connected','replied','closed'];
+  for(var i=0;i<tabs.length;i++){var e=document.getElementById('tab-'+tabs[i]);if(e)e.style.display='none';}
+  // hide shared filter bar since needs-action is default and has its own
+  var sfb=document.getElementById('shared-filter-bar');if(sfb)sfb.style.display='none';
+  updateNavBadge();
+  renderNA();renderCP();
+})();
+</script>
+</body>
+</html>
